@@ -7,7 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/jpeg" href="/static/images/tzuchi_logo.jpg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/images/pwa-icon-192.png">
+  <link rel="apple-touch-icon" href="/static/images/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="松山場地管理">
   <style>
     :root {
       /* 慈濟主色系：慈濟藍、菩提綠、暖灰與蓮花金 */
@@ -4047,7 +4053,14 @@
       await checkCurrentUser();
       await loadCommunityEvents();
       await loadVenues();
+      await loadCommunityEvents();
       await loadReservations();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.warn('ServiceWorker registration failed:', err);
+        });
+      }
     });
   </script>
 </body>
