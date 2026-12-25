@@ -3549,29 +3549,22 @@
       let actionHtml = '';
       if (ev.status !== 'PUBLISHED') {
         actionHtml = '<span style="font-size:0.84rem; color:#64748b;">活動非開放狀態</span>';
-      } else if (currentUser.is_authenticated && ev.my_event_registration) {
-        const myReg = ev.my_event_registration;
-        actionHtml = `
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
-            <span style="font-size:0.86rem; font-weight:700; color:var(--tzuchi-green);">✅ 您已報名此活動：${escapeHtml(myReg.status_display)}</span>
-            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelEventRegistration(${myReg.id})">取消報名</button>
-          </div>
-        `;
-      } else if (currentUser.is_authenticated) {
-        actionHtml = `
-          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-            <input type="text" id="eventRegNote_${ev.id}" class="form-control" style="flex:1; min-width:140px; padding:6px 10px; font-size:0.84rem;" placeholder="備註 / 飲食或需求 (選填)">
-            <button type="button" class="btn-submit" style="width:auto; margin:0; padding:6px 14px; font-size:0.85rem;" onclick="submitEventRegister(${ev.id}, false)">我要報名此活動</button>
-          </div>
-        `;
       } else {
-        actionHtml = `
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-top:8px;">
-            <input type="text" id="eventGuestName_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="您的姓名 *">
-            <input type="tel" id="eventGuestPhone_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="聯絡電話 *">
-            <input type="text" id="eventRegNote_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="備註 (選填)">
+        const myRegHtml = (currentUser.is_authenticated && ev.my_event_registration) ? `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            <span style="font-size:0.86rem; font-weight:700; color:var(--tzuchi-green);">✅ 您已報名此活動：${escapeHtml(ev.my_event_registration.status_display)}</span>
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelEventRegistration(${ev.my_event_registration.id})">取消報名</button>
           </div>
-          <button type="button" class="btn-submit" style="margin-top:6px; padding:7px 14px; font-size:0.85rem;" onclick="submitEventRegister(${ev.id}, true)">免登入自由報名</button>
+        ` : '';
+
+        actionHtml = `
+          ${myRegHtml}
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin-top:8px;">
+            <input type="text" id="eventGuestName_${ev.id}" class="form-control" style="padding:6px 10px; font-size:0.84rem;" placeholder="報名者姓名 *" required>
+            <input type="tel" id="eventGuestPhone_${ev.id}" class="form-control" style="padding:6px 10px; font-size:0.84rem;" placeholder="聯絡電話 *" required>
+            <input type="text" id="eventRegNote_${ev.id}" class="form-control" style="padding:6px 10px; font-size:0.84rem;" placeholder="備註 / 飲食或需求 (選填)">
+          </div>
+          <button type="button" class="btn-submit" style="margin-top:8px; padding:7px 16px; font-size:0.85rem;" onclick="submitEventRegister(${ev.id}, true)">我要報名此活動</button>
         `;
       }
 
@@ -3612,6 +3605,10 @@
       if (isGuest) {
         payload.guest_name = document.getElementById(`eventGuestName_${eventId}`)?.value.trim() || '';
         payload.guest_phone = document.getElementById(`eventGuestPhone_${eventId}`)?.value.trim() || '';
+        if (!payload.guest_name || !payload.guest_phone) {
+          alert('請填寫報名者「姓名」與「聯絡電話」。');
+          return;
+        }
       }
 
       try {
