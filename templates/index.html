@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>慈濟基金會 松山聯絡處 - 場地預約與道場管理系統</title>
+  <title>慈濟基金會 松山聯絡處 - 道場活動暨場地管理系統</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -889,6 +889,10 @@
 
     @media (max-width: 820px) {
       header { padding: 14px 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .brand-wrap { width: 100%; min-width: 0; }
+      .brand-text { min-width: 0; flex: 1; }
+      .brand-org { font-size: clamp(0.68rem, 2.8vw, 0.8rem); letter-spacing: 1px; white-space: nowrap; }
+      .brand-title { font-size: clamp(0.76rem, 3.7vw, 1.2rem); letter-spacing: 0.3px; white-space: nowrap; }
       .user-section { width: 100%; justify-content: space-between; }
       .main-grid { grid-template-columns: 1fr; }
       .item-actions { width: 100%; }
@@ -897,6 +901,285 @@
       .user-row-card { flex-direction: column; align-items: flex-start; gap: 10px; }
       .user-row-actions { width: 100%; justify-content: space-between; }
       .user-role-select { flex: 1; }
+    }
+    /* 社區行事曆與志工招募樣式 (Mobile-First RWD) */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-weekday-header {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .cal-day-cell {
+      min-height: 108px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cal-day-cell.is-other-month {
+      background: #f8fafc;
+      opacity: 0.55;
+    }
+    .cal-day-cell.is-today {
+      border: 2px solid var(--tzuchi-blue);
+      background: var(--tzuchi-blue-light);
+    }
+    .cal-day-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cal-day-cell.is-today .cal-day-num {
+      color: var(--tzuchi-blue);
+    }
+    .cal-event-pill {
+      font-size: 0.74rem;
+      padding: 3px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      border-left: 3px solid var(--tzuchi-blue);
+      background: var(--tzuchi-blue-light);
+      color: var(--tzuchi-blue-dark);
+      transition: transform 0.12s ease;
+    }
+    .cal-event-pill:hover {
+      transform: translateY(-1px);
+    }
+    .cat-ECO { background: #eaf5f0; color: #1f5c41; border-left-color: #2e7d5b; }
+    .cat-PRACTICE { background: #fbf7ee; color: #7c5c26; border-left-color: #b38b4d; }
+    .cat-CHARITY { background: #fef2f2; color: #991b1b; border-left-color: #dc2626; }
+    .cat-MEDICAL { background: #eff6ff; color: #1e40af; border-left-color: #2563eb; }
+    .cat-EDUCATION { background: #f5f3ff; color: #5b21b6; border-left-color: #7c3aed; }
+    .cat-COMMUNITY { background: #eef5fc; color: #0f4c81; border-left-color: #0f4c81; }
+    .cat-OTHER { background: #f1f5f9; color: #334155; border-left-color: #64748b; }
+
+    .event-list-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+    }
+    .event-list-card:hover {
+      box-shadow: var(--shadow);
+    }
+    .vol-badge-need {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #fff8e6;
+      color: #946200;
+      border: 1px solid #fde68a;
+    }
+    .vol-badge-full {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #eaf5f0;
+      color: #206043;
+      border: 1px solid #bbf7d0;
+    }
+    .role-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .venue-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .venue-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    @media (max-width: 720px) {
+      .cal-grid { display: none !important; }
+    }
+
+    /* 道場場地借用月曆樣式 (Mobile-First RWD) */
+    .res-cal-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .res-cal-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .res-cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .res-cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .res-cal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .res-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .res-cal-day-cell {
+      min-height: 108px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .res-cal-day-cell:hover:not(.is-other-month) {
+      border-color: var(--tzuchi-blue);
+    }
+    .res-cal-day-cell.is-other-month {
+      background: #f8fafc;
+      opacity: 0.5;
+      cursor: default;
+    }
+    .res-cal-day-cell.is-today {
+      border: 2px solid var(--tzuchi-blue);
+      background: var(--tzuchi-blue-light);
+    }
+    .res-cal-day-cell.is-selected {
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.25);
+      border-color: var(--tzuchi-blue-dark);
+      background: #f0f7ff;
+    }
+    .res-cal-day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .res-cal-day-count {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--tzuchi-blue-dark);
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 1px 6px;
+      display: none;
+    }
+    .res-cal-pill {
+      font-size: 0.74rem;
+      padding: 3px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      border-left: 3px solid var(--tzuchi-blue);
+      background: #eaf5f0;
+      color: #1f5c41;
+      border-left-color: #2e7d5b;
+      transition: transform 0.12s ease;
+    }
+    .res-cal-pill:hover {
+      transform: translateY(-1px);
+    }
+    .res-cal-pill.status-APPROVED {
+      background: #eaf5f0;
+      color: #1f5c41;
+      border-left-color: #2e7d5b;
+    }
+    .res-cal-pill.status-PENDING {
+      background: #fff8e6;
+      color: #946200;
+      border-left-color: #d97706;
+    }
+    .res-cal-pill.status-REJECTED,
+    .res-cal-pill.status-CANCELLED {
+      background: #f1f5f9;
+      color: #64748b;
+      border-left-color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .res-cal-more {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--tzuchi-blue);
+      padding: 1px 4px;
+    }
+    .res-cal-day-detail {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .res-cal-day-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .res-cal-nav,
+      .res-cal-grid,
+      .res-cal-day-detail,
+      #resViewCalBtn,
+      #resViewListBtn {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -911,7 +1194,7 @@
       </div>
       <div class="brand-text">
         <span class="brand-org">佛教慈濟慈善事業基金會</span>
-        <span class="brand-title">松山聯絡處・場地借用管理系統</span>
+        <span class="brand-title">松山聯絡處・道場活動暨場地管理系統</span>
       </div>
     </div>
     <div class="user-section">
@@ -933,6 +1216,8 @@
     <!-- 導航分頁 -->
     <nav class="tab-nav">
       <button id="bookingTabBtn" class="tab-btn active" onclick="switchTab('bookingTab', this)">📅 場地租用查詢與現況</button>
+      <button id="calendarTabBtn" class="tab-btn" onclick="switchTab('calendarTab', this)">🗓️ 社區行事曆與志工</button>
+      <button id="myScheduleTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('myScheduleTab', this)">🙋 我的行程與班表</button>
       <button id="venueShowcaseTabBtn" class="tab-btn" onclick="switchTab('venueShowcaseTab', this)">🏛️ 道場空間簡介與設施</button>
       <button id="venueManageTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('venueManageTab', this)">🏢 道場空間管理 (志工維護)</button>
       <button id="userManageTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('userManageTab', this)">👥 志工人員權限</button>
@@ -971,8 +1256,26 @@
             <button type="button" class="scope-pill-btn" id="quickDateTomorrow" onclick="setQuickDate('tomorrow')">明天</button>
           </div>
 
-          <div style="margin-left:auto; display:flex; gap:8px;">
+          <div style="margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="resViewCalBtn" class="scope-pill-btn active" onclick="setReservationViewMode('calendar')">📆 月曆</button>
+            <button type="button" id="resViewListBtn" class="scope-pill-btn" onclick="setReservationViewMode('list')">📋 清單</button>
             <button class="btn-secondary" style="padding:6px 14px; font-size:0.88rem;" onclick="loadReservations()">🔄 重新整理</button>
+          </div>
+        </div>
+
+        <!-- 月曆月份導航與狀態圖例 -->
+        <div id="resCalendarNav" class="res-cal-nav">
+          <div class="res-cal-nav-left">
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.85rem;" onclick="shiftResCalendarMonth(-1)">◀ 上月</button>
+            <strong id="resCalendarMonthLabel" style="min-width:95px; text-align:center; font-size:0.95rem; color:var(--tzuchi-blue-dark);"></strong>
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.85rem;" onclick="shiftResCalendarMonth(1)">下月 ▶</button>
+            <button type="button" class="scope-pill-btn" onclick="resetResCalendarToToday()">本月</button>
+            <span id="resCalendarJumpHint"></span>
+          </div>
+          <div class="res-cal-legend">
+            <span class="res-cal-legend-item"><span class="res-cal-dot" style="background:#2e7d5b;"></span>已核准</span>
+            <span class="res-cal-legend-item"><span class="res-cal-dot" style="background:#d97706;"></span>審核中</span>
+            <span class="res-cal-legend-item"><span class="res-cal-dot" style="background:#94a3b8;"></span>已婉拒/取消</span>
           </div>
         </div>
 
@@ -1262,9 +1565,14 @@
       <form id="bookingForm" onsubmit="handleBookingSubmit(event)">
         <div class="form-group">
           <label for="venueSelect">預約借用空間</label>
-          <select id="venueSelect" class="form-control" required>
+          <select id="venueSelect" class="form-control" required onchange="toggleBookingLocationNote()">
             <option value="" disabled selected>載入可用道場空間中...</option>
           </select>
+        </div>
+
+        <div class="form-group" id="bookingLocationNoteGroup" style="display:none;">
+          <label for="bookingLocationNoteInput">活動地點備註 *</label>
+          <input type="text" id="bookingLocationNoteInput" class="form-control" placeholder="請註明活動的地方（例：XX社區公園涼亭、XX地址）">
         </div>
 
         <div class="form-group">
@@ -1286,6 +1594,184 @@
           <span id="submitBtnText">送出借用申請</span>
         </button>
         <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="closeBookingModal()">關閉</button>
+      </form>
+    </div>
+  </div>
+
+    <!-- 分頁：社區行事曆與志工招募 -->
+    <div id="calendarTab" class="tab-content">
+      <section class="card">
+        <div class="card-title" style="flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.15rem; font-weight:700;">🗓️ 社區行事曆與志工招募</span>
+          </div>
+          <button id="openCreateEventBtn" class="btn-submit" style="display:none; width:auto; padding:8px 18px; font-size:0.92rem; margin:0;" onclick="openCreateEventModal()">
+            ➕ 新增社區活動
+          </button>
+        </div>
+
+        <div class="query-toolbar" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.85rem;" onclick="shiftCalendarMonth(-1)">◀ 上月</button>
+            <strong id="calendarMonthLabel" style="min-width:95px; text-align:center; font-size:0.95rem; color:var(--tzuchi-blue-dark);"></strong>
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.85rem;" onclick="shiftCalendarMonth(1)">下月 ▶</button>
+            <button type="button" class="scope-pill-btn" onclick="resetCalendarToToday()">本月</button>
+          </div>
+
+          <select id="calCategoryFilter" class="form-control" style="width:auto; min-width:130px; font-size:0.86rem; padding:6px 10px;" onchange="loadCommunityEvents()">
+            <option value="">全部活動類別</option>
+            <option value="PRACTICE">精進共修</option>
+            <option value="CHARITY">慈善訪視</option>
+            <option value="MEDICAL">醫療義診</option>
+            <option value="EDUCATION">教育人文</option>
+            <option value="ECO">環保實作</option>
+            <option value="COMMUNITY">社區活動</option>
+            <option value="OTHER">其他</option>
+          </select>
+
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:600; color:#475569; cursor:pointer;">
+            <input type="checkbox" id="calNeedVolunteersFilter" onchange="loadCommunityEvents()">
+            🙋 只顯示尚缺志工
+          </label>
+
+          <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+            <button type="button" id="calViewGridBtn" class="scope-pill-btn active" onclick="setCalendarViewMode('grid')">📆 月曆</button>
+            <button type="button" id="calViewListBtn" class="scope-pill-btn" onclick="setCalendarViewMode('list')">📋 清單</button>
+          </div>
+        </div>
+
+        <div id="calendarGridContainer"></div>
+        <div id="calendarListContainer" style="margin-top:12px;"></div>
+      </section>
+    </div>
+
+    <!-- 分頁：我的行程與志工班表 -->
+    <div id="myScheduleTab" class="tab-content">
+      <section class="card" style="margin-bottom:18px;">
+        <div class="card-title" style="justify-content:space-between;">
+          <span style="font-size:1.15rem; font-weight:700;">🎟️ 我報名的活動</span>
+          <button class="btn-secondary" style="padding:6px 12px; font-size:0.85rem;" onclick="loadMySchedule()">🔄 重新整理</button>
+        </div>
+        <div id="myEventRegList"></div>
+      </section>
+      <section class="card">
+        <div class="card-title" style="justify-content:space-between;">
+          <span style="font-size:1.15rem; font-weight:700;">🙋 我報名的志工班表</span>
+        </div>
+        <div id="myVolunteerList"></div>
+      </section>
+      <section class="card" style="margin-top:18px;">
+        <div class="card-title">
+          <span style="font-size:1.15rem; font-weight:700;">📅 我申請的場地預約</span>
+        </div>
+        <div id="myReservationList"></div>
+      </section>
+    </div>
+
+  <!-- 場地預約詳情 Modal -->
+  <div id="resDetailModal" class="modal-overlay" onclick="if(event.target === this) closeResDetailModal()">
+    <div class="modal-card" style="max-width: 560px; max-height: 88vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--tzuchi-blue-dark);">📅 場地借用詳情</h3>
+        <button type="button" class="btn-secondary" style="padding:5px 12px;" onclick="closeResDetailModal()">✕ 關閉</button>
+      </div>
+      <div id="resDetailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 活動詳情與志工報名 Modal -->
+  <div id="eventDetailModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 680px; max-height: 88vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
+        <div>
+          <span id="evDetailCategory" class="badge" style="margin-bottom:6px; display:inline-block;"></span>
+          <h3 id="evDetailTitle" style="margin:0; color:var(--tzuchi-blue-dark);"></h3>
+        </div>
+        <button type="button" class="btn-secondary" style="padding:5px 12px;" onclick="closeEventDetailModal()">✕ 關閉</button>
+      </div>
+      <div id="evDetailMeta" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px; line-height:1.7;"></div>
+      <div id="evDetailDesc" style="font-size:0.92rem; background:#f8fafc; padding:10px 12px; border-radius:8px; margin-bottom:14px; white-space:pre-wrap;"></div>
+
+      <div id="evAdminToolbar" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <button type="button" id="evExportExcelBtn" class="btn-secondary" style="font-size:0.84rem; padding:6px 12px;" onclick="exportEventRegistrationsExcel()">📥 下載報名資料 (Excel)</button>
+        <button type="button" id="evCancelEventBtn" class="btn-secondary" style="font-size:0.84rem; padding:6px 12px; color:#b91c1c; border-color:#fecaca;" onclick="cancelCurrentEvent()">🗑️ 取消活動並釋放場地</button>
+      </div>
+
+      <h4 style="margin-bottom:10px; color:var(--tzuchi-blue-dark);">🎟️ 活動自由報名</h4>
+      <div id="evDetailOpenRegContainer" style="margin-bottom:16px;"></div>
+
+      <h4 style="margin-bottom:10px; color:var(--tzuchi-blue-dark);">🙋 志工需求崗位與登記</h4>
+      <div id="evDetailRolesContainer"></div>
+    </div>
+  </div>
+
+  <!-- 新增社區活動 Modal (管理者) -->
+  <div id="createEventModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 660px; max-height: 90vh; overflow-y: auto;">
+      <h3 style="margin-bottom:14px; color:var(--tzuchi-blue-dark);">➕ 新增社區活動（連動場地與志工）</h3>
+      <form id="createEventForm" onsubmit="handleCreateEventSubmit(event)">
+        <div class="form-group">
+          <label>活動名稱 *</label>
+          <input type="text" id="evTitleInput" class="form-control" required placeholder="例：社區歲末祝福感恩會">
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <div class="form-group">
+            <label>活動類別</label>
+            <select id="evCategoryInput" class="form-control">
+              <option value="COMMUNITY">社區活動</option>
+              <option value="PRACTICE">精進共修</option>
+              <option value="ECO">環保實作</option>
+              <option value="CHARITY">慈善訪視</option>
+              <option value="MEDICAL">醫療義診</option>
+              <option value="EDUCATION">教育人文</option>
+              <option value="OTHER">其他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>地點類型</label>
+            <select id="evExternalToggle" class="form-control" onchange="toggleEventLocationMode()">
+              <option value="false">道場內場地（自動防衝堂鎖定）</option>
+              <option value="true">道場外地點（不佔用場地）</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+          <div class="form-group">
+            <label>開始時間 *</label>
+            <input type="datetime-local" id="evStartInput" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>結束時間 *</label>
+            <input type="datetime-local" id="evEndInput" class="form-control" required>
+          </div>
+        </div>
+        <div id="evInternalVenuesBox" class="form-group">
+          <label>選用道場場地（可複選，送出時自動產生已核准預約）</label>
+          <div id="evVenueCheckboxes" class="venue-check-grid"></div>
+        </div>
+        <div id="evVenueNoteGroup" class="form-group" style="display:none;">
+          <label for="evVenueNoteInput">活動地點備註 *</label>
+          <input type="text" id="evVenueNoteInput" class="form-control" placeholder="選擇「社區公園」或「其他場地」時，請註明活動的地方">
+        </div>
+        <div id="evExternalLocationBox" class="form-group" style="display:none;">
+          <label>外部/自訂地點 *</label>
+          <input type="text" id="evCustomLocationInput" class="form-control" placeholder="例：松山車站前廣場 / 環保站">
+        </div>
+        <div class="form-group">
+          <label>活動說明</label>
+          <textarea id="evDescInput" class="form-control" rows="2" placeholder="活動流程、注意事項或集合資訊"></textarea>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.92rem;">🙋 志工崗位需求設定</strong>
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem;" onclick="addEventRoleRow()">+ 新增崗位</button>
+          </div>
+          <div id="evRoleRowsContainer"></div>
+        </div>
+
+        <button type="submit" id="createEventSubmitBtn" class="btn-submit" style="margin-top:14px;">建立活動並發佈</button>
+        <button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeCreateEventModal()">取消</button>
       </form>
     </div>
   </div>
@@ -1347,6 +1833,28 @@
     }
 
     let currentReservationScope = 'all';
+    let resViewMode = 'calendar';
+    let resCalYear = new Date().getFullYear();
+    let resCalMonth = new Date().getMonth();
+    let resSelectedDate = '';
+    let cachedReservations = [];
+
+    function isMobileDevice() {
+      return window.innerWidth <= 720 || /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+
+    function getEffectiveResViewMode() {
+      return isMobileDevice() ? 'list' : resViewMode;
+    }
+
+    let _lastMobileState = isMobileDevice();
+    window.addEventListener('resize', () => {
+      const nowMobile = isMobileDevice();
+      if (nowMobile !== _lastMobileState) {
+        _lastMobileState = nowMobile;
+        loadReservations();
+      }
+    });
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -1365,6 +1873,8 @@
         loadVenues();
         loadReservations();
       }
+      if (tabId === 'calendarTab') loadCommunityEvents();
+      if (tabId === 'myScheduleTab') loadMySchedule();
       if (tabId === 'venueShowcaseTab') loadVenues();
       if (tabId === 'venueManageTab') loadVenuesForManagement();
       if (tabId === 'userManageTab') loadUsers();
@@ -1417,6 +1927,10 @@
         authBtn.textContent = '登出 / 切換';
         authBtn.onclick = handleLogout;
 
+        const mySchedBtn = document.getElementById('myScheduleTabBtn');
+        const openCreateEvBtn = document.getElementById('openCreateEventBtn');
+        if (mySchedBtn) mySchedBtn.style.display = 'block';
+        if (openCreateEvBtn) openCreateEvBtn.style.display = currentUser.is_admin_or_superadmin ? 'inline-flex' : 'none';
         venueManageBtn.style.display = currentUser.is_admin_or_superadmin ? 'block' : 'none';
         userManageBtn.style.display = currentUser.is_superadmin ? 'block' : 'none';
 
@@ -1432,6 +1946,10 @@
         authBtn.textContent = '合十登入';
         authBtn.onclick = () => toggleAuthModal(true);
 
+        const mySchedBtn = document.getElementById('myScheduleTabBtn');
+        const openCreateEvBtn = document.getElementById('openCreateEventBtn');
+        if (mySchedBtn) mySchedBtn.style.display = 'none';
+        if (openCreateEvBtn) openCreateEvBtn.style.display = 'none';
         venueManageBtn.style.display = 'none';
         userManageBtn.style.display = 'none';
 
@@ -1612,8 +2130,21 @@
         const sel = document.getElementById('venueSelect');
         if (sel) sel.value = venueId;
       }
+      toggleBookingLocationNote();
       const modal = document.getElementById('bookingModal');
       if (modal) modal.style.display = 'flex';
+    }
+
+    function toggleBookingLocationNote() {
+      const sel = document.getElementById('venueSelect');
+      const group = document.getElementById('bookingLocationNoteGroup');
+      const input = document.getElementById('bookingLocationNoteInput');
+      if (!sel || !group || !input) return;
+      const selectedText = sel.options[sel.selectedIndex]?.text || '';
+      const needNote = selectedText.startsWith('社區公園') || selectedText.startsWith('其他場地');
+      group.style.display = needNote ? 'block' : 'none';
+      input.required = needNote;
+      if (!needNote) input.value = '';
     }
 
     function closeBookingModal() {
@@ -1630,6 +2161,7 @@
 
       if (!input?.value) {
         allBtn?.classList.add('active');
+        resSelectedDate = '';
       } else {
         const today = new Date();
         const yyyy = today.getFullYear();
@@ -1638,6 +2170,12 @@
         const todayStr = `${yyyy}-${mm}-${dd}`;
         if (input.value === todayStr) {
           todayBtn?.classList.add('active');
+        }
+        resSelectedDate = input.value;
+        const parts = input.value.split('-').map(Number);
+        if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          resCalYear = parts[0];
+          resCalMonth = parts[1] - 1;
         }
       }
       loadReservations();
@@ -1654,29 +2192,249 @@
       if (!type) {
         if (input) input.value = '';
         allBtn?.classList.add('active');
+        resSelectedDate = '';
       } else if (type === 'today') {
         const today = new Date();
         const yyyy = today.getFullYear();
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const dd = String(today.getDate()).padStart(2, '0');
-        if (input) input.value = `${yyyy}-${mm}-${dd}`;
+        const dateStr = `${yyyy}-${mm}-${dd}`;
+        if (input) input.value = dateStr;
         todayBtn?.classList.add('active');
+        resSelectedDate = dateStr;
+        resCalYear = today.getFullYear();
+        resCalMonth = today.getMonth();
       } else if (type === 'tomorrow') {
         const tmr = new Date();
         tmr.setDate(tmr.getDate() + 1);
         const yyyy = tmr.getFullYear();
         const mm = String(tmr.getMonth() + 1).padStart(2, '0');
         const dd = String(tmr.getDate()).padStart(2, '0');
-        if (input) input.value = `${yyyy}-${mm}-${dd}`;
+        const dateStr = `${yyyy}-${mm}-${dd}`;
+        if (input) input.value = dateStr;
         tmrBtn?.classList.add('active');
+        resSelectedDate = dateStr;
+        resCalYear = tmr.getFullYear();
+        resCalMonth = tmr.getMonth();
       }
       loadReservations();
+    }
+
+    function setReservationViewMode(mode) {
+      resViewMode = mode;
+      const effectiveMode = getEffectiveResViewMode();
+      document.getElementById('resViewCalBtn')?.classList.toggle('active', effectiveMode === 'calendar');
+      document.getElementById('resViewListBtn')?.classList.toggle('active', effectiveMode === 'list');
+      const nav = document.getElementById('resCalendarNav');
+      if (nav) nav.style.display = effectiveMode === 'calendar' ? 'flex' : 'none';
+      loadReservations();
+    }
+
+    function shiftResCalendarMonth(delta) {
+      resCalMonth += delta;
+      if (resCalMonth < 0) {
+        resCalMonth = 11;
+        resCalYear -= 1;
+      } else if (resCalMonth > 11) {
+        resCalMonth = 0;
+        resCalYear += 1;
+      }
+      renderReservationCalendar(cachedReservations);
+    }
+
+    function resetResCalendarToToday() {
+      const now = new Date();
+      resCalYear = now.getFullYear();
+      resCalMonth = now.getMonth();
+      renderReservationCalendar(cachedReservations);
+    }
+
+    function jumpResCalendarTo(year, month) {
+      resCalYear = year;
+      resCalMonth = month;
+      renderReservationCalendar(cachedReservations);
+    }
+
+    function selectResCalendarDay(dateKey) {
+      resSelectedDate = (resSelectedDate === dateKey) ? '' : dateKey;
+      renderReservationCalendar(cachedReservations);
+    }
+
+    function toLocalDateKey(isoStr) {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr || '').slice(0, 10);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function toLocalTimeLabel(isoStr) {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function openResDetailModal(id) {
+      const item = cachedReservations.find(r => r.id === id);
+      if (!item) return;
+      const body = document.getElementById('resDetailModalBody');
+      if (body) body.innerHTML = renderReservationCard(item);
+      const modal = document.getElementById('resDetailModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeResDetailModal() {
+      const modal = document.getElementById('resDetailModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function openBookingModalForDate(dateKey) {
+      openBookingModal();
+      if (!currentUser.is_authenticated) return;
+      const startInput = document.getElementById('startTimeInput');
+      const endInput = document.getElementById('endTimeInput');
+      if (startInput) startInput.value = `${dateKey}T09:00`;
+      if (endInput) endInput.value = `${dateKey}T11:00`;
+    }
+
+    function renderReservationCalendar(list) {
+      const container = document.getElementById('reservationContainer');
+      const label = document.getElementById('resCalendarMonthLabel');
+      const jumpHint = document.getElementById('resCalendarJumpHint');
+      if (!container) return;
+
+      if (label) label.textContent = `${resCalYear}年 ${resCalMonth + 1}月`;
+
+      const firstDay = new Date(resCalYear, resCalMonth, 1);
+      const lastDay = new Date(resCalYear, resCalMonth + 1, 0);
+      const startWeekday = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+      const today = new Date();
+      const isThisMonth = today.getFullYear() === resCalYear && today.getMonth() === resCalMonth;
+      const monthPrefix = `${resCalYear}-${String(resCalMonth + 1).padStart(2, '0')}`;
+
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      let monthMatchCount = 0;
+      let html = '<div class="res-cal-grid">';
+      weekdays.forEach(w => { html += `<div class="cal-weekday-header">週${w}</div>`; });
+
+      for (let i = 0; i < startWeekday; i++) {
+        html += '<div class="res-cal-day-cell is-other-month"></div>';
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dateKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+        const dayItems = list
+          .filter(item => {
+            const sKey = toLocalDateKey(item.start_time);
+            const eKey = toLocalDateKey(item.end_time);
+            return sKey <= dateKey && eKey >= dateKey;
+          })
+          .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+        monthMatchCount += dayItems.length;
+        const todayClass = (isThisMonth && today.getDate() === day) ? 'is-today' : '';
+        const selectedClass = (resSelectedDate === dateKey) ? 'is-selected' : '';
+
+        html += `<div class="res-cal-day-cell ${todayClass} ${selectedClass}" onclick="selectResCalendarDay('${dateKey}')">`;
+        html += `<div class="res-cal-day-header"><span class="cal-day-num">${day}</span>${dayItems.length > 0 ? `<span class="res-cal-day-count">${dayItems.length} 筆</span>` : ''}</div>`;
+
+        const maxPills = 3;
+        dayItems.slice(0, maxPills).forEach(item => {
+          const sKey = toLocalDateKey(item.start_time);
+          const timeText = sKey === dateKey ? toLocalTimeLabel(item.start_time) : '延續';
+          const statusClass = `status-${escapeHtml(item.status || 'PENDING')}`;
+          const titleTip = `${toLocalTimeLabel(item.start_time)}-${toLocalTimeLabel(item.end_time)} ${item.venue_name}${item.reason ? '｜' + item.reason : ''}`;
+          html += `<div class="res-cal-pill ${statusClass}" onclick="event.stopPropagation(); openResDetailModal(${item.id})" title="${escapeHtml(titleTip)}">${escapeHtml(timeText)} ${escapeHtml(item.venue_name)}</div>`;
+        });
+        if (dayItems.length > maxPills) {
+          html += `<div class="res-cal-more">+${dayItems.length - maxPills} 筆</div>`;
+        }
+        html += '</div>';
+      }
+
+      const trailing = (7 - ((startWeekday + totalDays) % 7)) % 7;
+      for (let i = 0; i < trailing; i++) {
+        html += '<div class="res-cal-day-cell is-other-month"></div>';
+      }
+      html += '</div>';
+
+      // 若本月無資料但其他月份有預約，提供一鍵跳轉提示
+      if (jumpHint) {
+        if (monthMatchCount === 0 && list.length > 0) {
+          const sorted = [...list].sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+          const firstDate = new Date(sorted[0].start_time);
+          if (!isNaN(firstDate.getTime())) {
+            const jy = firstDate.getFullYear();
+            const jm = firstDate.getMonth();
+            jumpHint.innerHTML = `<button type="button" class="scope-pill-btn" style="font-size:0.78rem; padding:3px 10px;" onclick="jumpResCalendarTo(${jy}, ${jm})">📌 跳至有預約月份 (${jy}年${jm + 1}月)</button>`;
+          } else {
+            jumpHint.innerHTML = '';
+          }
+        } else {
+          jumpHint.innerHTML = '';
+        }
+      }
+
+      // 下方當日明細區塊
+      html += '<div class="res-cal-day-detail">';
+      if (resSelectedDate) {
+        const selectedItems = list
+          .filter(item => {
+            const sKey = toLocalDateKey(item.start_time);
+            const eKey = toLocalDateKey(item.end_time);
+            return sKey <= resSelectedDate && eKey >= resSelectedDate;
+          })
+          .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+        html += `
+          <div class="res-cal-day-detail-header">
+            <strong style="color:var(--tzuchi-blue-dark); font-size:0.98rem;">📅 ${escapeHtml(resSelectedDate)} 場地借用明細（共 ${selectedItems.length} 筆）</strong>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem;" onclick="openBookingModalForDate('${escapeHtml(resSelectedDate)}')">✍️ 申請此日場地</button>
+              <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem;" onclick="selectResCalendarDay('${escapeHtml(resSelectedDate)}')">清除選取</button>
+            </div>
+          </div>
+        `;
+        if (selectedItems.length === 0) {
+          html += `<div class="empty-state" style="padding:20px;">🌿 ${escapeHtml(resSelectedDate)} 當日尚無預約借用排程，空間充裕，歡迎預約使用。</div>`;
+        } else {
+          html += `<div class="reservation-list">${selectedItems.map(renderReservationCard).join('')}</div>`;
+        }
+      } else {
+        const monthUniqueCount = new Set(
+          list
+            .filter(item => {
+              const sKey = toLocalDateKey(item.start_time);
+              const eKey = toLocalDateKey(item.end_time);
+              return sKey <= `${monthPrefix}-${String(totalDays).padStart(2, '0')}` && eKey >= `${monthPrefix}-01`;
+            })
+            .map(item => item.id)
+        ).size;
+        html += `<div style="font-size:0.88rem; color:var(--text-muted); text-align:center; padding:8px 0;">`;
+        if (monthUniqueCount > 0) {
+          html += `📆 本月共有 <strong>${monthUniqueCount}</strong> 筆場地借用排程。點擊月曆上的預約項目或日期可查看詳細資訊。`;
+        } else {
+          html += `🌿 ${resCalYear}年 ${resCalMonth + 1}月尚無符合條件的場地借用排程，點擊日期即可快速申請借用。`;
+        }
+        html += `</div>`;
+      }
+      html += '</div>';
+
+      container.innerHTML = html;
     }
 
     // 載入預約/租借排程清單
     async function loadReservations() {
       const container = document.getElementById('reservationContainer');
       container.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>載入借用資訊中...</div></div>`;
+
+      const effectiveMode = getEffectiveResViewMode();
+      document.getElementById('resViewCalBtn')?.classList.toggle('active', effectiveMode === 'calendar');
+      document.getElementById('resViewListBtn')?.classList.toggle('active', effectiveMode === 'list');
+      const nav = document.getElementById('resCalendarNav');
+      if (nav) nav.style.display = effectiveMode === 'calendar' ? 'flex' : 'none';
 
       const filter = document.getElementById('resVenueFilter');
       const venueId = filter ? filter.value : '';
@@ -1685,7 +2443,7 @@
 
       let url = '/api/reservations/?';
       if (venueId) url += 'venue_id=' + encodeURIComponent(venueId) + '&';
-      if (dateVal) url += 'date=' + encodeURIComponent(dateVal) + '&';
+      if (effectiveMode === 'list' && dateVal) url += 'date=' + encodeURIComponent(dateVal) + '&';
       if (currentUser.is_authenticated && currentReservationScope) {
         url += 'scope=' + encodeURIComponent(currentReservationScope) + '&';
       }
@@ -1697,7 +2455,14 @@
           return;
         }
         const list = await res.json();
-        if (!list || list.length === 0) {
+        cachedReservations = Array.isArray(list) ? list : [];
+
+        if (effectiveMode === 'calendar') {
+          renderReservationCalendar(cachedReservations);
+          return;
+        }
+
+        if (!cachedReservations || cachedReservations.length === 0) {
           let emptyMsg = '🌿 目前尚無符合條件的場地借用排程。';
           if (dateVal) {
             emptyMsg = `🌿 ${dateVal} 當日尚無預約借用排程，該日道場空間充裕，歡迎預約使用。`;
@@ -1710,7 +2475,7 @@
           return;
         }
 
-        container.innerHTML = `<div class="reservation-list">${list.map(renderReservationCard).join('')}</div>`;
+        container.innerHTML = `<div class="reservation-list">${cachedReservations.map(renderReservationCard).join('')}</div>`;
       } catch (err) {
         container.innerHTML = `<div class="empty-state">載入失敗，請檢查網路連線。</div>`;
       }
@@ -1743,6 +2508,10 @@
 
       const isPublic = item.is_public_view || !currentUser.is_authenticated;
       const userLabel = isPublic ? '借用志工' : '申請人';
+      const isSystemBooking = Boolean(item.is_system_booking) || (item.username || '').toLowerCase() === 'admin';
+      const applicantDisplay = isSystemBooking
+        ? '系統預約'
+        : `${escapeHtml(item.username)} 師兄/師姊`;
 
       return `
         <div class="res-item" id="res-${item.id}">
@@ -1751,7 +2520,7 @@
             <span class="badge ${badgeClass}">${escapeHtml(item.status_display)}</span>
           </div>
           <div class="item-detail">
-            <div><strong>${userLabel}：</strong>${escapeHtml(item.username)} 師兄/師姊</div>
+            <div><strong>${userLabel}：</strong>${applicantDisplay}</div>
             <div><strong>借用時段：</strong>${formatDateTime(item.start_time)} 至 ${formatDateTime(item.end_time)}</div>
             ${item.reason ? `<div style="background:#f8fafc; padding:8px 12px; border-radius:6px; margin-top:4px; border:1px solid #eef2f6;"><strong>事由說明：</strong>${escapeHtml(item.reason)}</div>` : ''}
           </div>
@@ -1772,7 +2541,17 @@
       const venueId = document.getElementById('venueSelect').value;
       const startTime = document.getElementById('startTimeInput').value;
       const endTime = document.getElementById('endTimeInput').value;
-      const reason = document.getElementById('reasonInput').value;
+      const locationNoteInput = document.getElementById('bookingLocationNoteInput');
+      const locationNote = locationNoteInput && locationNoteInput.required ? locationNoteInput.value.trim() : '';
+      let reason = document.getElementById('reasonInput').value.trim();
+      if (locationNoteInput && locationNoteInput.required && !locationNote) {
+        showAlert('❌ 請於備註註明活動的地方。', 'error');
+        locationNoteInput.focus();
+        return;
+      }
+      if (locationNote) {
+        reason = reason ? `[活動地點：${locationNote}] ${reason}` : `[活動地點：${locationNote}]`;
+      }
       const submitBtn = document.getElementById('submitBtn');
 
       submitBtn.disabled = true;
@@ -1825,6 +2604,7 @@
         const data = await res.json();
         if (res.ok) {
           showAlert(`已成功${names[newStatus]}該筆借用紀錄。`);
+          closeResDetailModal();
           loadReservations();
         } else {
           let errMsg = data.detail || '操作失敗';
@@ -2574,6 +3354,695 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    // ==================== 社區行事曆與活動志工邏輯 ====================
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0-indexed
+    let calViewMode = window.innerWidth <= 720 ? 'list' : 'grid';
+    let currentDetailEventId = null;
+
+    function shiftCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      loadCommunityEvents();
+    }
+
+    function resetCalendarToToday() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      loadCommunityEvents();
+    }
+
+    function setCalendarViewMode(mode) {
+      calViewMode = mode;
+      document.getElementById('calViewGridBtn')?.classList.toggle('active', mode === 'grid');
+      document.getElementById('calViewListBtn')?.classList.toggle('active', mode === 'list');
+      loadCommunityEvents();
+    }
+
+    async function loadCommunityEvents() {
+      const label = document.getElementById('calendarMonthLabel');
+      if (label) label.textContent = `${calYear}年 ${calMonth + 1}月`;
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const lastDay = new Date(calYear, calMonth + 1, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      const startStr = `${calYear}-${pad(calMonth + 1)}-01`;
+      const endStr = `${calYear}-${pad(calMonth + 1)}-${pad(lastDay.getDate())}`;
+
+      const params = new URLSearchParams({ start: startStr, end: endStr });
+      const cat = document.getElementById('calCategoryFilter')?.value;
+      if (cat) params.set('category', cat);
+      if (document.getElementById('calNeedVolunteersFilter')?.checked) {
+        params.set('need_volunteers', 'true');
+      }
+
+      try {
+        const res = await fetch(`/api/events/?${params.toString()}`);
+        const data = await res.json();
+        const events = data.events || [];
+        renderCalendarGrid(events, firstDay, lastDay);
+        renderCalendarList(events);
+      } catch (err) {
+        console.error('載入社區行事曆失敗:', err);
+      }
+    }
+
+    function renderCalendarGrid(events, firstDay, lastDay) {
+      const container = document.getElementById('calendarGridContainer');
+      if (!container) return;
+      if (calViewMode === 'list') {
+        container.innerHTML = '';
+        return;
+      }
+
+      const startWeekday = firstDay.getDay(); // 0=Sun
+      const totalDays = lastDay.getDate();
+      const today = new Date();
+      const isThisMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      let html = '<div class="cal-grid">';
+      weekdays.forEach(w => { html += `<div class="cal-weekday-header">週${w}</div>`; });
+
+      for (let i = 0; i < startWeekday; i++) {
+        html += '<div class="cal-day-cell is-other-month"></div>';
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = events.filter(ev => ev.start_time.slice(0, 10) <= dateKey && ev.end_time.slice(0, 10) >= dateKey);
+        const todayClass = (isThisMonth && today.getDate() === day) ? 'is-today' : '';
+
+        html += `<div class="cal-day-cell ${todayClass}"><div class="cal-day-num">${day}</div>`;
+        dayEvents.forEach(ev => {
+          const rem = ev.volunteer_summary?.total_remaining || 0;
+          const volTag = rem > 0 ? ` (缺${rem})` : '';
+          html += `<div class="cal-event-pill cat-${escapeHtml(ev.category)}" onclick="openEventDetailModal(${ev.id})" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}${volTag}</div>`;
+        });
+        html += '</div>';
+      }
+
+      const trailing = (7 - ((startWeekday + totalDays) % 7)) % 7;
+      for (let i = 0; i < trailing; i++) {
+        html += '<div class="cal-day-cell is-other-month"></div>';
+      }
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    function renderCalendarList(events) {
+      const container = document.getElementById('calendarListContainer');
+      if (!container) return;
+      if (calViewMode === 'grid' && window.innerWidth > 720) {
+        container.innerHTML = events.length === 0 ? '<p style="text-align:center; color:var(--text-muted); padding:20px;">本月尚無符合條件的社區活動</p>' : '';
+        return;
+      }
+
+      if (events.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:24px;">本月尚無符合條件的社區活動</p>';
+        return;
+      }
+
+      container.innerHTML = events.map(ev => {
+        const vs = ev.volunteer_summary || {};
+        const regCount = ev.registration_summary?.total_registered || 0;
+        const regBadge = regCount > 0
+          ? `<span class="badge" style="background:#e0f2fe; color:#0369a1;">🎟️ 已報名 ${regCount} 人</span>`
+          : '';
+        const volBadge = vs.total_required > 0
+          ? (vs.total_remaining > 0
+            ? `<span class="vol-badge-need">🙋 招募志工：尚缺 ${vs.total_remaining} 名</span>`
+            : `<span class="vol-badge-full">✅ 志工已額滿（共 ${vs.total_confirmed} 名）</span>`)
+          : '';
+        return `
+          <div class="event-list-card" onclick="openEventDetailModal(${ev.id})">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span class="badge cat-${escapeHtml(ev.category)}">${escapeHtml(ev.category_display)}</span>
+              <span style="display:flex; gap:6px; flex-wrap:wrap;">${regBadge}${volBadge}</span>
+            </div>
+            <strong style="font-size:1.05rem; color:var(--tzuchi-blue-dark);">${escapeHtml(ev.title)}</strong>
+            <div style="font-size:0.86rem; color:var(--text-muted);">
+              🕒 ${formatDateTime(ev.start_time)} ～ ${formatDateTime(ev.end_time)}<br>
+              📍 ${escapeHtml(ev.location_display)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openEventDetailModal(eventId) {
+      currentDetailEventId = eventId;
+      try {
+        const res = await fetch(`/api/events/${eventId}/`);
+        if (!res.ok) {
+          showAlert('無法讀取活動詳情', 'error');
+          return;
+        }
+        const ev = await res.json();
+        document.getElementById('evDetailCategory').className = `badge cat-${escapeHtml(ev.category)}`;
+        document.getElementById('evDetailCategory').textContent = ev.category_display;
+        document.getElementById('evDetailTitle').textContent = ev.title + (ev.status === 'CANCELLED' ? ' [已取消]' : '');
+        document.getElementById('evDetailMeta').innerHTML = `
+          <div>🕒 時間：${formatDateTime(ev.start_time)} ～ ${formatDateTime(ev.end_time)}</div>
+          <div>📍 地點：${escapeHtml(ev.location_display)} ${ev.is_external ? '(道場外地點)' : '(已與道場場地預約連動)'}</div>
+          <div>👤 承辦人：${escapeHtml(ev.organizer_name)}</div>
+        `;
+        const descEl = document.getElementById('evDetailDesc');
+        descEl.textContent = ev.description || '無額外活動說明。';
+
+        const adminBar = document.getElementById('evAdminToolbar');
+        const exportBtn = document.getElementById('evExportExcelBtn');
+        const cancelBtn = document.getElementById('evCancelEventBtn');
+        const isAdmin = Boolean(currentUser.is_admin_or_superadmin);
+        const isOrganizer = Boolean(currentUser.is_authenticated && ev.organizer_id === currentUser.id);
+        if (exportBtn) exportBtn.style.display = (isAdmin || isOrganizer) ? 'inline-flex' : 'none';
+        if (cancelBtn) cancelBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+        adminBar.style.display = (isAdmin || isOrganizer) ? 'flex' : 'none';
+
+        renderEventOpenRegistration(ev);
+        renderEventRoles(ev);
+        document.getElementById('eventDetailModal').style.display = 'flex';
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function closeEventDetailModal() {
+      document.getElementById('eventDetailModal').style.display = 'none';
+      currentDetailEventId = null;
+    }
+
+    function renderEventOpenRegistration(ev) {
+      const container = document.getElementById('evDetailOpenRegContainer');
+      if (!container) return;
+      const totalReg = ev.registration_summary?.total_registered || 0;
+
+      let actionHtml = '';
+      if (ev.status !== 'PUBLISHED') {
+        actionHtml = '<span style="font-size:0.84rem; color:#64748b;">活動非開放狀態</span>';
+      } else if (currentUser.is_authenticated && ev.my_event_registration) {
+        const myReg = ev.my_event_registration;
+        actionHtml = `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            <span style="font-size:0.86rem; font-weight:700; color:var(--tzuchi-green);">✅ 您已報名此活動：${escapeHtml(myReg.status_display)}</span>
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelEventRegistration(${myReg.id})">取消報名</button>
+          </div>
+        `;
+      } else if (currentUser.is_authenticated) {
+        actionHtml = `
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <input type="text" id="eventRegNote_${ev.id}" class="form-control" style="flex:1; min-width:140px; padding:6px 10px; font-size:0.84rem;" placeholder="備註 / 飲食或需求 (選填)">
+            <button type="button" class="btn-submit" style="width:auto; margin:0; padding:6px 14px; font-size:0.85rem;" onclick="submitEventRegister(${ev.id}, false)">我要報名此活動</button>
+          </div>
+        `;
+      } else {
+        actionHtml = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-top:8px;">
+            <input type="text" id="eventGuestName_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="您的姓名 *">
+            <input type="tel" id="eventGuestPhone_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="聯絡電話 *">
+            <input type="text" id="eventRegNote_${ev.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="備註 (選填)">
+          </div>
+          <button type="button" class="btn-submit" style="margin-top:6px; padding:7px 14px; font-size:0.85rem;" onclick="submitEventRegister(${ev.id}, true)">免登入自由報名</button>
+        `;
+      }
+
+      let adminRegsHtml = '';
+      if (currentUser.is_admin_or_superadmin && ev.event_registrations) {
+        if (ev.event_registrations.length === 0) {
+          adminRegsHtml = '<div style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">尚無人報名</div>';
+        } else {
+          adminRegsHtml = '<div style="margin-top:10px; border-top:1px solid #e2e8f0; padding-top:8px;">' +
+            '<div style="font-size:0.8rem; font-weight:700; color:#475569; margin-bottom:4px;">📋 活動報名名單（管理者點名）</div>' +
+            ev.event_registrations.map(r => `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                <span><strong>${escapeHtml(r.participant_name)}</strong> (${escapeHtml(r.participant_phone || '無電話')}) - ${escapeHtml(r.status_display)}${r.note ? ` [${escapeHtml(r.note)}]` : ''}</span>
+                <span style="display:flex; gap:4px;">
+                  ${r.status !== 'CHECKED_IN' ? `<button type="button" class="btn-secondary" style="padding:2px 8px; font-size:0.78rem;" onclick="checkInEventParticipant(${r.id})">✅ 報到</button>` : ''}
+                  <button type="button" class="btn-secondary" style="padding:2px 8px; font-size:0.78rem; color:#b91c1c;" onclick="cancelEventRegistration(${r.id})">取消</button>
+                </span>
+              </div>
+            `).join('') + '</div>';
+        }
+      }
+
+      container.innerHTML = `
+        <div class="role-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:0.96rem; color:var(--tzuchi-blue-dark);">一般參加 / 自由報名</strong>
+            <span style="font-size:0.82rem; font-weight:700; color:#206043;">開放自由報名（目前 ${totalReg} 人已報名）</span>
+          </div>
+          ${actionHtml}
+          ${adminRegsHtml}
+        </div>
+      `;
+    }
+
+    async function submitEventRegister(eventId, isGuest) {
+      const note = document.getElementById(`eventRegNote_${eventId}`)?.value.trim() || '';
+      const payload = { note };
+      if (isGuest) {
+        payload.guest_name = document.getElementById(`eventGuestName_${eventId}`)?.value.trim() || '';
+        payload.guest_phone = document.getElementById(`eventGuestPhone_${eventId}`)?.value.trim() || '';
+      }
+
+      try {
+        const res = await fetch(`/api/events/${eventId}/register/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message || '活動報名成功！感恩合十。');
+          await openEventDetailModal(currentDetailEventId);
+          loadCommunityEvents();
+          loadMySchedule();
+        } else {
+          alert(`❌ ${data.error || '報名失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    async function cancelEventRegistration(regId) {
+      if (!confirm('確定要取消此筆活動報名嗎？')) return;
+      try {
+        const res = await fetch(`/api/event-registrations/${regId}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'cancel' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message || '已取消報名');
+          if (currentDetailEventId) await openEventDetailModal(currentDetailEventId);
+          loadCommunityEvents();
+          loadMySchedule();
+        } else {
+          alert(`❌ ${data.error || '取消失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    async function checkInEventParticipant(regId) {
+      try {
+        const res = await fetch(`/api/event-registrations/${regId}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'check_in' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('已完成現場報到！');
+          if (currentDetailEventId) await openEventDetailModal(currentDetailEventId);
+        } else {
+          alert(`❌ ${data.error || '報到失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    function renderEventRoles(ev) {
+      const container = document.getElementById('evDetailRolesContainer');
+      const roles = ev.volunteer_roles || [];
+      if (roles.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">此活動目前未設定志工招募崗位。</p>';
+        return;
+      }
+
+      container.innerHTML = roles.map(role => {
+        const isFull = role.remaining_count <= 0;
+        const statusText = isFull
+          ? `已額滿 (${role.confirmed_count}/${role.required_count}${role.waitlist_count > 0 ? `，候補 ${role.waitlist_count} 人` : ''})`
+          : `尚缺 ${role.remaining_count} 人 (${role.confirmed_count}/${role.required_count})`;
+
+        let actionHtml = '';
+        if (ev.status !== 'PUBLISHED') {
+          actionHtml = '<span style="font-size:0.84rem; color:#64748b;">活動非開放狀態</span>';
+        } else if (currentUser.is_authenticated && role.my_registration) {
+          const myReg = role.my_registration;
+          actionHtml = `
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+              <span style="font-size:0.86rem; font-weight:700; color:var(--tzuchi-green);">✅ 您已登記：${escapeHtml(myReg.status_display)}</span>
+              <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelVolunteerRegistration(${myReg.id})">取消登記</button>
+            </div>
+          `;
+        } else if (currentUser.is_authenticated) {
+          const btnLabel = isFull ? (role.allow_waitlist ? '加入候補名單' : '已額滿') : '我要登記此崗位';
+          const disabledAttr = (isFull && !role.allow_waitlist) ? 'disabled' : '';
+          actionHtml = `
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <input type="text" id="roleNote_${role.id}" class="form-control" style="flex:1; min-width:140px; padding:6px 10px; font-size:0.84rem;" placeholder="備註 / 專長 (選填)">
+              <button type="button" class="btn-submit" style="width:auto; margin:0; padding:6px 14px; font-size:0.85rem;" ${disabledAttr} onclick="submitVolunteerRegister(${role.id}, false)">${btnLabel}</button>
+            </div>
+          `;
+        } else {
+          // 免登入快速登記（QR Code 掃碼模式）
+          const btnLabel = isFull ? (role.allow_waitlist ? '免登入候補登記' : '已額滿') : '免登入快速登記';
+          const disabledAttr = (isFull && !role.allow_waitlist) ? 'disabled' : '';
+          actionHtml = `
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-top:8px;">
+              <input type="text" id="guestName_${role.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="您的姓名 *">
+              <input type="tel" id="guestPhone_${role.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="聯絡電話 *">
+              <input type="text" id="roleNote_${role.id}" class="form-control" style="padding:6px 8px; font-size:0.84rem;" placeholder="備註 (選填)">
+            </div>
+            <button type="button" class="btn-submit" style="margin-top:6px; padding:7px 14px; font-size:0.85rem;" ${disabledAttr} onclick="submitVolunteerRegister(${role.id}, true)">${btnLabel}</button>
+          `;
+        }
+
+        let adminRegsHtml = '';
+        if (currentUser.is_admin_or_superadmin && role.registrations) {
+          if (role.registrations.length === 0) {
+            adminRegsHtml = '<div style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">尚無人登記</div>';
+          } else {
+            adminRegsHtml = '<div style="margin-top:10px; border-top:1px solid #e2e8f0; padding-top:8px;">' +
+              '<div style="font-size:0.8rem; font-weight:700; color:#475569; margin-bottom:4px;">📋 登記名單（管理者點名）</div>' +
+              role.registrations.map(r => `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                  <span><strong>${escapeHtml(r.volunteer_name)}</strong> (${escapeHtml(r.volunteer_phone || '無電話')}) - ${escapeHtml(r.status_display)}${r.note ? ` [${escapeHtml(r.note)}]` : ''}</span>
+                  <span style="display:flex; gap:4px;">
+                    ${r.status !== 'CHECKED_IN' ? `<button type="button" class="btn-secondary" style="padding:2px 8px; font-size:0.78rem;" onclick="checkInVolunteer(${r.id})">✅ 報到</button>` : ''}
+                    <button type="button" class="btn-secondary" style="padding:2px 8px; font-size:0.78rem; color:#b91c1c;" onclick="cancelVolunteerRegistration(${r.id})">取消</button>
+                  </span>
+                </div>
+              `).join('') + '</div>';
+          }
+        }
+
+        return `
+          <div class="role-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.96rem; color:var(--tzuchi-blue-dark);">${escapeHtml(role.name)}</strong>
+              <span style="font-size:0.82rem; font-weight:700; color:${isFull ? '#206043' : '#946200'};">${statusText}</span>
+            </div>
+            ${role.description ? `<div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(role.description)}</div>` : ''}
+            ${actionHtml}
+            ${adminRegsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitVolunteerRegister(roleId, isGuest) {
+      const note = document.getElementById(`roleNote_${roleId}`)?.value.trim() || '';
+      const payload = { note };
+      if (isGuest) {
+        payload.guest_name = document.getElementById(`guestName_${roleId}`)?.value.trim() || '';
+        payload.guest_phone = document.getElementById(`guestPhone_${roleId}`)?.value.trim() || '';
+      }
+
+      try {
+        const res = await fetch(`/api/roles/${roleId}/register/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message || '志工登記成功！感恩合十。');
+          await openEventDetailModal(currentDetailEventId);
+          loadCommunityEvents();
+        } else {
+          alert(`❌ ${data.error || '登記失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    async function cancelVolunteerRegistration(regId) {
+      if (!confirm('確定要取消此筆志工登記嗎？')) return;
+      try {
+        const res = await fetch(`/api/registrations/${regId}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'cancel' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message || '已取消登記');
+          if (currentDetailEventId) await openEventDetailModal(currentDetailEventId);
+          loadCommunityEvents();
+          loadMySchedule();
+        } else {
+          alert(`❌ ${data.error || '取消失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    async function checkInVolunteer(regId) {
+      try {
+        const res = await fetch(`/api/registrations/${regId}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'check_in' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('已完成現場報到！');
+          if (currentDetailEventId) await openEventDetailModal(currentDetailEventId);
+        } else {
+          alert(`❌ ${data.error || '報到失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    function exportEventRegistrationsExcel() {
+      if (!currentDetailEventId) return;
+      window.location.href = `/api/events/${currentDetailEventId}/export-excel/`;
+    }
+
+    function exportEventVolunteersCSV() {
+      exportEventRegistrationsExcel();
+    }
+
+    async function cancelCurrentEvent() {
+      if (!currentDetailEventId) return;
+      if (!confirm('確定要取消此社區活動嗎？連動的道場場地預約將一併釋放。')) return;
+      try {
+        const res = await fetch(`/api/events/${currentDetailEventId}/`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message || '活動已取消');
+          closeEventDetailModal();
+          loadCommunityEvents();
+          loadReservations();
+        } else {
+          alert(`❌ ${data.error || '取消失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
+    async function openCreateEventModal() {
+      const container = document.getElementById('evVenueCheckboxes');
+      container.innerHTML = '<span style="font-size:0.84rem; color:var(--text-muted);">載入場地中...</span>';
+      try {
+        const res = await fetch('/api/venues/');
+        const data = await res.json();
+        const rawVenues = Array.isArray(data) ? data : (data.venues || []);
+        const venues = rawVenues.filter(v => v.is_active);
+        container.innerHTML = venues.length
+          ? venues.map(v => `
+              <label class="venue-check-item">
+                <input type="checkbox" name="evVenueIds" value="${v.id}" data-venue-name="${escapeHtml(v.name)}" onchange="toggleEventVenueNote()">
+                <span>${escapeHtml(v.name)} (${escapeHtml(v.location)})</span>
+              </label>
+            `).join('')
+          : '<span style="font-size:0.84rem; color:#b91c1c;">目前無開放中的場地</span>';
+      } catch (err) {
+        container.innerHTML = '';
+      }
+      toggleEventVenueNote();
+
+      const roleBox = document.getElementById('evRoleRowsContainer');
+      roleBox.innerHTML = '';
+      addEventRoleRow();
+      document.getElementById('createEventModal').style.display = 'flex';
+    }
+
+    function closeCreateEventModal() {
+      document.getElementById('createEventModal').style.display = 'none';
+    }
+
+    function toggleEventLocationMode() {
+      const isExt = document.getElementById('evExternalToggle').value === 'true';
+      document.getElementById('evInternalVenuesBox').style.display = isExt ? 'none' : 'block';
+      document.getElementById('evExternalLocationBox').style.display = isExt ? 'block' : 'none';
+      toggleEventVenueNote();
+    }
+
+    function toggleEventVenueNote() {
+      const isExt = document.getElementById('evExternalToggle')?.value === 'true';
+      const noteGroup = document.getElementById('evVenueNoteGroup');
+      const noteInput = document.getElementById('evVenueNoteInput');
+      if (!noteGroup || !noteInput) return;
+      if (isExt) {
+        noteGroup.style.display = 'none';
+        noteInput.required = false;
+        return;
+      }
+      const checkedNames = Array.from(document.querySelectorAll('input[name="evVenueIds"]:checked'))
+        .map(el => el.dataset.venueName || '');
+      const needNote = checkedNames.some(name => name === '社區公園' || name === '其他場地');
+      noteGroup.style.display = needNote ? 'block' : 'none';
+      noteInput.required = needNote;
+      if (!needNote) noteInput.value = '';
+    }
+
+    function addEventRoleRow() {
+      const container = document.getElementById('evRoleRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'ev-role-row';
+      row.style.cssText = 'display:grid; grid-template-columns:1fr 85px auto; gap:8px; align-items:center; margin-bottom:8px;';
+      row.innerHTML = `
+        <input type="text" class="form-control ev-role-name" placeholder="崗位名稱 (例: 接待組)" style="padding:6px 10px; font-size:0.86rem;">
+        <input type="number" class="form-control ev-role-count" min="1" value="2" style="padding:6px 8px; font-size:0.86rem;" title="需求人數">
+        <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.8rem; color:#b91c1c;" onclick="this.parentElement.remove()">移除</button>
+      `;
+      container.appendChild(row);
+    }
+
+    async function handleCreateEventSubmit(e) {
+      e.preventDefault();
+      const isExt = document.getElementById('evExternalToggle').value === 'true';
+      const venueIds = Array.from(document.querySelectorAll('input[name="evVenueIds"]:checked')).map(el => parseInt(el.value, 10));
+      const roles = Array.from(document.querySelectorAll('.ev-role-row')).map(row => ({
+        name: row.querySelector('.ev-role-name').value.trim(),
+        required_count: parseInt(row.querySelector('.ev-role-count').value || '1', 10),
+        allow_waitlist: true
+      })).filter(r => r.name);
+
+      const customLocation = isExt
+        ? document.getElementById('evCustomLocationInput').value.trim()
+        : (document.getElementById('evVenueNoteInput')?.value.trim() || '');
+
+      const payload = {
+        title: document.getElementById('evTitleInput').value.trim(),
+        category: document.getElementById('evCategoryInput').value,
+        start_time: document.getElementById('evStartInput').value,
+        end_time: document.getElementById('evEndInput').value,
+        is_external: isExt,
+        custom_location: customLocation,
+        venue_ids: isExt ? [] : venueIds,
+        description: document.getElementById('evDescInput').value.trim(),
+        volunteer_roles: roles
+      };
+
+      const btn = document.getElementById('createEventSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '建立與場地檢核中...';
+
+      try {
+        const res = await fetch('/api/events/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('社區活動已建立並發佈！連動的場地時段已同步鎖定。');
+          closeCreateEventModal();
+          document.getElementById('createEventForm').reset();
+          loadCommunityEvents();
+          loadReservations();
+        } else {
+          alert(`❌ ${data.error || '建立活動失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '建立活動並發佈';
+      }
+    }
+
+    async function loadMySchedule() {
+      if (!currentUser.is_authenticated) return;
+      try {
+        const res = await fetch('/api/my-schedule/');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const eventRegContainer = document.getElementById('myEventRegList');
+        if (eventRegContainer) {
+          const evRegs = data.event_registrations || [];
+          eventRegContainer.innerHTML = evRegs.length
+            ? evRegs.map(r => `
+                <div class="role-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <strong>${escapeHtml(r.event_title)}</strong> · <span class="badge" style="font-size:0.78rem;">${escapeHtml(r.event_category_display)}</span>
+                    <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+                      🕒 ${formatDateTime(r.start_time)} ～ ${formatDateTime(r.end_time)} | 📍 ${escapeHtml(r.location_display)}
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="badge">${escapeHtml(r.status_display)}</span>
+                    ${r.status !== 'CANCELLED' && r.status !== 'CHECKED_IN'
+                      ? `<button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelEventRegistration(${r.id})">取消</button>`
+                      : ''}
+                  </div>
+                </div>
+              `).join('')
+            : '<p style="color:var(--text-muted); font-size:0.9rem;">目前尚無活動報名紀錄。</p>';
+        }
+
+        const volContainer = document.getElementById('myVolunteerList');
+        const regs = data.volunteer_registrations || [];
+        volContainer.innerHTML = regs.length
+          ? regs.map(r => `
+              <div class="role-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <strong>${escapeHtml(r.event_title)}</strong> · <span style="color:var(--tzuchi-blue); font-weight:700;">${escapeHtml(r.role_name)}</span>
+                  <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+                    🕒 ${formatDateTime(r.shift_start)} ～ ${formatDateTime(r.shift_end)} | 📍 ${escapeHtml(r.location_display)}
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="badge">${escapeHtml(r.status_display)}</span>
+                  ${r.status !== 'CANCELLED' && r.status !== 'CHECKED_IN'
+                    ? `<button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem; color:#b91c1c;" onclick="cancelVolunteerRegistration(${r.id})">取消</button>`
+                    : ''}
+                </div>
+              </div>
+            `).join('')
+          : '<p style="color:var(--text-muted); font-size:0.9rem;">目前尚無志工報名紀錄。</p>';
+
+        const resContainer = document.getElementById('myReservationList');
+        const myRes = data.reservations || [];
+        resContainer.innerHTML = myRes.length
+          ? myRes.map(r => `
+              <div class="role-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong>${escapeHtml(r.venue_name)}</strong>
+                  <div style="font-size:0.84rem; color:var(--text-muted);">🕒 ${formatDateTime(r.start_time)} ～ ${formatDateTime(r.end_time)}</div>
+                  ${r.reason ? `<div style="font-size:0.84rem;">事由：${escapeHtml(r.reason)}</div>` : ''}
+                </div>
+                <span class="badge">${escapeHtml(r.status_display)}</span>
+              </div>
+            `).join('')
+          : '<p style="color:var(--text-muted); font-size:0.9rem;">目前尚無個人場地預約紀錄。</p>';
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {

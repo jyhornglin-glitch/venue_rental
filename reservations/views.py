@@ -512,6 +512,7 @@ def reservation_list_create_api(request):
                     "created_at": r.created_at.isoformat(),
                     "is_mine": False,
                     "is_public_view": True,
+                    "is_system_booking": (r.user.username.lower() == 'admin'),
                 }
                 for r in reservations
             ]
@@ -552,6 +553,7 @@ def reservation_list_create_api(request):
                 "created_at": r.created_at.isoformat(),
                 "is_mine": (r.user_id == user.id),
                 "is_public_view": False,
+                "is_system_booking": (r.user.username.lower() == 'admin'),
             }
             for r in reservations
         ]
@@ -579,6 +581,11 @@ def reservation_list_create_api(request):
             venue = Venue.objects.get(id=venue_id, is_active=True)
         except Venue.DoesNotExist:
             return JsonResponse({"detail": "指定的場地不存在或未開放借用。"}, status=404)
+
+        if venue.name in ("社區公園", "其他場地") and not reason:
+            return JsonResponse({
+                "detail": f"借用「{venue.name}」時，請務必於備註註明活動的地方。"
+            }, status=400)
 
         start_time = parse_datetime(str(start_time_raw))
         end_time = parse_datetime(str(end_time_raw))
