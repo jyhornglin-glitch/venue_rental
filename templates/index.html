@@ -1206,7 +1206,7 @@
   <!-- 靜思心靈格言 -->
   <div class="jingsi-banner">
     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
-    <span>「以誠以敬・圓滿每一次善緣」 愛護常住物，珍惜公有道場空間與資源</span>
+    <span>「以誠以敬・圓滿每一次善緣」 愛護常住物，珍惜公有空間與資源</span>
   </div>
 
   <div class="container">
@@ -1215,16 +1215,16 @@
 
     <!-- 導航分頁 -->
     <nav class="tab-nav">
-      <button id="bookingTabBtn" class="tab-btn active" onclick="switchTab('bookingTab', this)">📅 場地租用查詢與現況</button>
-      <button id="calendarTabBtn" class="tab-btn" onclick="switchTab('calendarTab', this)">🗓️ 社區行事曆與志工</button>
+      <button id="calendarTabBtn" class="tab-btn active" onclick="switchTab('calendarTab', this)">🗓️ 社區行事曆與志工</button>
+      <button id="bookingTabBtn" class="tab-btn" onclick="switchTab('bookingTab', this)">📅 場地借用查詢與現況</button>
       <button id="myScheduleTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('myScheduleTab', this)">🙋 我的行程與班表</button>
-      <button id="venueShowcaseTabBtn" class="tab-btn" onclick="switchTab('venueShowcaseTab', this)">🏛️ 道場空間簡介與設施</button>
-      <button id="venueManageTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('venueManageTab', this)">🏢 道場空間管理 (志工維護)</button>
+      <button id="venueShowcaseTabBtn" class="tab-btn" onclick="switchTab('venueShowcaseTab', this)">🏛️ 空間簡介與設施</button>
+      <button id="venueManageTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('venueManageTab', this)">🏢 空間管理 (志工維護)</button>
       <button id="userManageTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('userManageTab', this)">👥 志工人員權限</button>
     </nav>
 
-    <!-- 分頁一：場地租用現況與排程查詢 (預設主介面) -->
-    <div id="bookingTab" class="tab-content active">
+    <!-- 分頁二：場地借用現況與排程查詢 -->
+    <div id="bookingTab" class="tab-content">
       <section class="card">
         <div class="card-title" style="flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -1238,9 +1238,9 @@
         <!-- 查詢篩選控制列 -->
         <div class="query-toolbar" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
           <div style="display:flex; align-items:center; gap:6px;">
-            <label for="resVenueFilter" style="font-size:0.88rem; font-weight:600; color:#475569; white-space:nowrap;">🏛️ 道場空間：</label>
+            <label for="resVenueFilter" style="font-size:0.88rem; font-weight:600; color:#475569; white-space:nowrap;">🏛️ 空間：</label>
             <select id="resVenueFilter" class="form-control" style="width:auto; min-width:140px; font-size:0.88rem; padding:6px 12px;" onchange="loadReservations()">
-              <option value="">全部道場空間</option>
+              <option value="">全部空間</option>
             </select>
           </div>
 
@@ -1281,12 +1281,12 @@
 
         <!-- 訪客瀏覽模式提示橫幅 -->
         <div id="visitorResNotice" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:0.86rem; color:#0369a1; margin-bottom:16px; line-height:1.5;">
-          🌐 <strong>訪客瀏覽中</strong>：以下為各道場空間已核准之租用時段與活動排程（個資已受隱私去識別化保護）。若欲提交借用申請，請點選右上角「✍️ 我要申請借用場地」。
+          🌐 <strong>訪客瀏覽中</strong>：以下為各空間已核准之借用時段與活動排程（個資已受隱私去識別化保護）。若欲提交借用申請，請點選右上角「✍️ 我要申請借用場地」。
         </div>
 
-        <!-- 已登入使用者的檢視範圍切換 (全部租用現況 vs 我的預約紀錄) -->
+        <!-- 已登入使用者的檢視範圍切換 (全部借用現況 vs 我的預約紀錄) -->
         <div id="resScopeFilterBar" style="display:none; margin-bottom:14px; gap:8px;">
-          <button class="scope-pill-btn active" id="scopeAllBtn" onclick="setReservationScope('all')">全道場租用排程</button>
+          <button class="scope-pill-btn active" id="scopeAllBtn" onclick="setReservationScope('all')">全道場借用排程</button>
           <button class="scope-pill-btn" id="scopeMyBtn" onclick="setReservationScope('my')">我的預約紀錄</button>
         </div>
 
@@ -1299,11 +1299,11 @@
       </section>
     </div>
 
-    <!-- 分頁：道場空間簡介與設施 (全體/訪客皆可瀏覽) -->
+    <!-- 分頁：空間簡介與設施 (全體/訪客皆可瀏覽) -->
     <div id="venueShowcaseTab" class="tab-content">
       <section class="card">
         <div class="card-title">
-          <span>🏛️ 松山聯絡處・道場空間一覽與設施說明</span>
+          <span>🏛️ 松山聯絡處・空間一覽與設施說明</span>
           <button class="btn-secondary" onclick="loadVenues()">重新整理</button>
         </div>
         <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:16px;">
@@ -1318,11 +1318,11 @@
       </section>
     </div>
 
-    <!-- 分頁二：道場空間管理 (ACID 交易操作) -->
+    <!-- 分頁：空間管理 (ACID 交易操作) -->
     <div id="venueManageTab" class="tab-content">
       <section class="card">
         <div class="card-title">
-          <span>道場空間維護名冊 (ACID 交易操作)</span>
+          <span>空間維護名冊 (ACID 交易操作)</span>
           <button class="btn-submit" style="width: auto; margin-top:0;" onclick="openVenueModal()">➕ 新增空間</button>
         </div>
         <div id="venueManageContainer">
@@ -1482,7 +1482,7 @@
   <!-- 場地 新增/編輯 Modal (ACID 操作) -->
   <div id="venueModal" class="modal-overlay">
     <div class="modal-card">
-      <h3 id="venueModalTitle" style="margin-bottom: 16px;">新增道場空間</h3>
+      <h3 id="venueModalTitle" style="margin-bottom: 16px;">新增空間</h3>
       <form id="venueForm" onsubmit="handleVenueFormSubmit(event)">
         <input type="hidden" id="venueIdInput">
         <div class="form-group">
@@ -1566,7 +1566,7 @@
         <div class="form-group">
           <label for="venueSelect">預約借用空間</label>
           <select id="venueSelect" class="form-control" required onchange="toggleBookingLocationNote()">
-            <option value="" disabled selected>載入可用道場空間中...</option>
+            <option value="" disabled selected>載入可用空間中...</option>
           </select>
         </div>
 
@@ -1598,8 +1598,8 @@
     </div>
   </div>
 
-    <!-- 分頁：社區行事曆與志工招募 -->
-    <div id="calendarTab" class="tab-content">
+    <!-- 分頁一：社區行事曆與志工招募 (預設主介面) -->
+    <div id="calendarTab" class="tab-content active">
       <section class="card">
         <div class="card-title" style="flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -2015,7 +2015,7 @@
         if (select) {
           const currentSelected = select.value;
           if (venues.length === 0) {
-            select.innerHTML = '<option value="" disabled selected>目前無可借用道場空間</option>';
+            select.innerHTML = '<option value="" disabled selected>目前無可借用空間</option>';
           } else {
             select.innerHTML = '<option value="" disabled selected>-- 請選擇借用空間 --</option>' +
               venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)} (${escapeHtml(v.location)} - 容納 ${v.capacity} 人)</option>`).join('');
@@ -2028,17 +2028,17 @@
         // 2. 填入預約排程的場地篩選選單
         if (filter) {
           const currentFilterVal = filter.value;
-          filter.innerHTML = '<option value="">全部道場空間</option>' +
+          filter.innerHTML = '<option value="">全部空間</option>' +
             venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
           if (currentFilterVal && venues.some(v => String(v.id) === String(currentFilterVal))) {
             filter.value = currentFilterVal;
           }
         }
 
-        // 3. 渲染道場空間一覽與設施說明卡片 (展示給訪客與所有使用者)
+        // 3. 渲染空間一覽與設施說明卡片 (展示給訪客與所有使用者)
         if (showcase) {
           if (venues.length === 0) {
-            showcase.innerHTML = `<div class="empty-state"><p>目前尚無開放之道場空間資料。</p></div>`;
+            showcase.innerHTML = `<div class="empty-state"><p>目前尚無開放之空間資料。</p></div>`;
           } else {
             showcase.innerHTML = `<div class="venue-showcase-grid">${venues.map(renderVenueShowcaseCard).join('')}</div>`;
           }
@@ -2090,7 +2090,7 @@
 
           <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
             <button class="btn-secondary" style="flex:1; min-height:36px; padding:0 10px; font-size:0.84rem;" onclick="viewVenueSchedule(${v.id})">
-              📅 查看租用現況
+              📅 查看借用現況
             </button>
             <button class="btn-submit" style="flex:1; width:auto; min-height:36px; margin-top:0; padding:0 10px; font-size:0.84rem;" onclick="selectVenueForBooking(${v.id})">
               ✏️ 登記借用
@@ -2465,7 +2465,7 @@
         if (!cachedReservations || cachedReservations.length === 0) {
           let emptyMsg = '🌿 目前尚無符合條件的場地借用排程。';
           if (dateVal) {
-            emptyMsg = `🌿 ${dateVal} 當日尚無預約借用排程，該日道場空間充裕，歡迎預約使用。`;
+            emptyMsg = `🌿 ${dateVal} 當日尚無預約借用排程，該日空間充裕，歡迎預約使用。`;
           } else if (!currentUser.is_authenticated || currentReservationScope === 'all') {
             emptyMsg = '🌿 目前尚無已核准的場地借用排程，空間充裕，歡迎預約使用。';
           } else {
@@ -2617,7 +2617,7 @@
     }
 
     // -------------------------------------------------------------
-    // 道場空間管理 (ACID 交易操作)
+    // 空間管理 (ACID 交易操作)
     // -------------------------------------------------------------
     async function loadVenuesForManagement() {
       const container = document.getElementById('venueManageContainer');
@@ -2675,7 +2675,7 @@
     }
 
     function openVenueModal() {
-      document.getElementById('venueModalTitle').textContent = '➕ 新增道場空間 (ACID 交易建立)';
+      document.getElementById('venueModalTitle').textContent = '➕ 新增空間 (ACID 交易建立)';
       document.getElementById('venueForm').reset();
       document.getElementById('venueIdInput').value = '';
       document.getElementById('vActiveInput').checked = true;
@@ -2683,7 +2683,7 @@
     }
 
     function openEditVenueModal(venue) {
-      document.getElementById('venueModalTitle').textContent = `✏️ 編輯道場空間 #${venue.id} (ACID 交易更新)`;
+      document.getElementById('venueModalTitle').textContent = `✏️ 編輯空間 #${venue.id} (ACID 交易更新)`;
       document.getElementById('venueIdInput').value = venue.id;
       document.getElementById('vNameInput').value = venue.name;
       document.getElementById('vCapacityInput').value = venue.capacity;
@@ -4048,6 +4048,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       initDefaultTimes();
       await checkCurrentUser();
+      await loadCommunityEvents();
       await loadVenues();
       await loadReservations();
     });
