@@ -468,3 +468,33 @@ class EventAndVolunteerAPITests(TestCase):
         self.assertTrue(
             Reservation.objects.filter(venue=self.venue, start_time=start_dt, status=Reservation.Status.APPROVED).exists()
         )
+
+    def test_recurring_event_application_and_creation(self):
+        start_dt = timezone.now() + timedelta(days=30)
+        end_dt = start_dt + timedelta(hours=2)
+        payload = {
+            'title': '每週靜思讀書會',
+            'category': 'PRACTICE',
+            'start_time': start_dt.isoformat(),
+            'end_time': end_dt.isoformat(),
+            'is_recurring': True,
+            'recurrence_type': 'WEEKLY',
+            'recurrence_count': 3,
+            'is_external': False,
+            'venue_ids': [self.venue.id],
+            'volunteer_roles': [{'name': '音控志工', 'required_count': 1}],
+        }
+
+        self.client.force_login(self.user1)
+        res = self.client.post('/api/events/apply/', data=json.dumps(payload), content_type='application/json')
+        self.assertEqual(res.status_code, 201)
+        data = res.json()
+        self.assertEqual(data['created_count'], 3)
+        self.assertEqual(len(data['created_ids']), 3)
+
+        events = list(CommunityEvent.objects.filter(id__in=data['created_ids']).order_by('start_time'))
+        self.assertEqual(len(events), 3)
+        self.assertEqual(events[1].start_time - events[0].start_time, timedelta(weeks=1))
+        self.assertEqual(events[2].start_time - events[0].start_time, timedelta(weeks=2))
+        self.assertTrue(all(ev.status == CommunityEvent.Status.PENDING for ev in events))
+        self.assertTrue(all(ev.volunteer_roles.count() == 1 for ev in events))

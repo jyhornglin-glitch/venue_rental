@@ -1758,6 +1758,27 @@
             <input type="datetime-local" id="evEndInput" class="form-control" required>
           </div>
         </div>
+        <div class="form-group" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-weight:600; color:var(--tzuchi-blue-dark);">
+            <input type="checkbox" id="evRecurringToggle" onchange="toggleEventRecurringBox()" style="width:16px; height:16px;">
+            🔁 重複性活動（一次建立 / 申請多場次）
+          </label>
+          <div id="evRecurringBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            <div>
+              <label style="font-size:0.84rem; margin-bottom:4px; display:block;">重複頻率</label>
+              <select id="evRecurrenceType" class="form-control" style="padding:6px 10px; font-size:0.88rem;">
+                <option value="WEEKLY">每週一次</option>
+                <option value="BIWEEKLY">每兩週一次</option>
+                <option value="DAILY">每天一次</option>
+                <option value="MONTHLY">每月同日一次</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.84rem; margin-bottom:4px; display:block;">總場次數（含首場，2～52 場）</label>
+              <input type="number" id="evRecurrenceCount" class="form-control" min="2" max="52" value="4" style="padding:6px 10px; font-size:0.88rem;">
+            </div>
+          </div>
+        </div>
         <div id="evInternalVenuesBox" class="form-group">
           <label>選用道場場地（可複選，送出時自動產生已核准預約）</label>
           <div id="evVenueCheckboxes" class="venue-check-grid"></div>
@@ -3938,7 +3959,18 @@
       const roleBox = document.getElementById('evRoleRowsContainer');
       roleBox.innerHTML = '';
       addEventRoleRow();
+      const recToggle = document.getElementById('evRecurringToggle');
+      if (recToggle) {
+        recToggle.checked = false;
+        toggleEventRecurringBox();
+      }
       document.getElementById('createEventModal').style.display = 'flex';
+    }
+
+    function toggleEventRecurringBox() {
+      const checked = document.getElementById('evRecurringToggle')?.checked;
+      const box = document.getElementById('evRecurringBox');
+      if (box) box.style.display = checked ? 'grid' : 'none';
     }
 
     function closeCreateEventModal() {
@@ -3997,11 +4029,15 @@
         ? document.getElementById('evCustomLocationInput').value.trim()
         : (document.getElementById('evVenueNoteInput')?.value.trim() || '');
 
+      const isRecurring = Boolean(document.getElementById('evRecurringToggle')?.checked);
       const payload = {
         title: document.getElementById('evTitleInput').value.trim(),
         category: document.getElementById('evCategoryInput').value,
         start_time: document.getElementById('evStartInput').value,
         end_time: document.getElementById('evEndInput').value,
+        is_recurring: isRecurring,
+        recurrence_type: isRecurring ? document.getElementById('evRecurrenceType').value : 'WEEKLY',
+        recurrence_count: isRecurring ? parseInt(document.getElementById('evRecurrenceCount').value || '2', 10) : 1,
         is_external: isExt,
         custom_location: customLocation,
         venue_ids: isExt ? [] : venueIds,
@@ -4023,10 +4059,11 @@
         });
         const data = await res.json();
         if (res.ok) {
+          const cnt = data.created_count || 1;
           showAlert(
             isAdmin
-              ? '社區活動已建立並發佈！連動的場地時段已同步鎖定。'
-              : '活動申請已送出！待管理者審核核准後將公開於行事曆。'
+              ? (cnt > 1 ? `已一次建立並發佈 ${cnt} 場社區活動！連動的場地時段已同步鎖定。` : '社區活動已建立並發佈！連動的場地時段已同步鎖定。')
+              : (cnt > 1 ? `已一次送出 ${cnt} 場活動申請！待管理者審核核准後將公開於行事曆。` : '活動申請已送出！待管理者審核核准後將公開於行事曆。')
           );
           closeCreateEventModal();
           document.getElementById('createEventForm').reset();

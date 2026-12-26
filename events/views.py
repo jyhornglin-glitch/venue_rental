@@ -1,9 +1,10 @@
+import calendar
 import csv
 import io
 import json
 import re
 import zipfile
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 from django.http import JsonResponse, HttpResponse
@@ -202,6 +203,116 @@ def _serialize_event(event, current_user=None, include_registrations=False):
     return data
 
 
+def _add_months(dt, months):
+    """將日期加上指定月數，並自動處理月底日期（如 1/31 -> 2/28）"""
+    total_months = (dt.month - 1) + months
+    year = dt.year + total_months // 12
+    month = (total_months % 12) + 1
+    last_day = calendar.monthrange(year, month)[1]
+    return dt.replace(year=year, month=month, day=min(dt.day, last_day))
+
+
+def _build_occurrence_ranges(start_time, end_time, data):
+    """依據重複設定產生各場次的 (start_time, end_time) 清單"""
+    is_recurring = bool(data.get('is_recurring', False))
+    if not is_recurring:
+        return [(start_time, end_time)]
+
+    rec_type = data.get('recurrence_type', 'WEEKLY')
+    try:
+        count = int(data.get('recurrence_count', 1))
+    except (TypeError, ValueError):
+        raise ValidationError("重複場次數必須為有效整數。")
+
+    if count < 2 or count > 52:
+        raise ValidationError("重複活動總場次數須介於 2 至 52 場之間。")
+    if rec_type not in ('DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'):
+        raise ValidationError("不支援的重複頻率類型。")
+
+    duration = end_time - start_time
+    ranges = []
+    for idx in range(count):
+        if rec_type == 'DAILY':
+            occ_start = start_time + timedelta(days=idx)
+        elif rec_type == 'WEEKLY':
+            occ_start = start_time + timedelta(weeks=idx)
+        elif rec_type == 'BIWEEKLY':
+            occ_start = start_time + timedelta(weeks=2 * idx)
+        else:
+            occ_start = _add_months(start_time, idx)
+        ranges.append((occ_start, occ_start + duration))
+    return ranges
+
+
+def _create_events_from_payload(data, user, is_application=False):
+    """建立單筆或重複場次的社區活動（供管理者直接建立與使用者申請共用）"""
+    start_time = _parse_dt(data.get('start_time'))
+    end_time = _parse_dt(data.get('end_time'))
+    if not start_time or not end_time:
+        raise ValidationError("請提供有效的活動開始與結束時間。")
+    if start_time >= end_time:
+        raise ValidationError("活動結束時間必須晚於開始時間。")
+
+    ranges = _build_occurrence_ranges(start_time, end_time, data)
+    is_external = bool(data.get('is_external', False))
+    venue_ids = data.get('venue_ids') or []
+    roles_payload = data.get('volunteer_roles') or []
+    custom_location = data.get('custom_location', '')
+
+    venues = []
+    if not is_external and venue_ids:
+        venues = list(Venue.objects.filter(id__in=venue_ids))
+        if len(venues) != len(set(venue_ids)):
+            raise ValidationError("部分指定的場地不存在。")
+        if any(v.name in ("社區公園", "其他場地") for v in venues) and not (custom_location or "").strip():
+            raise ValidationError("選擇「社區公園」或「其他場地」時，請於備註註明活動的地方。")
+
+    target_status = CommunityEvent.Status.PENDING if is_application else data.get('status', CommunityEvent.Status.PUBLISHED)
+    target_public = False if is_application else bool(data.get('is_public', True))
+
+    created_events = []
+    with transaction.atomic():
+        for occ_start, occ_end in ranges:
+            offset = occ_start - start_time
+            event = CommunityEvent.objects.create(
+                title=data.get('title', ''),
+                category=data.get('category', CommunityEvent.Category.COMMUNITY),
+                description=data.get('description', ''),
+                start_time=occ_start,
+                end_time=occ_end,
+                is_external=is_external,
+                custom_location=custom_location,
+                organizer=user,
+                status=target_status,
+                is_public=target_public,
+            )
+            if venues:
+                event.venues.set(venues)
+            if not is_application:
+                event.sync_venue_reservations(acting_user=user)
+
+            for r in roles_payload:
+                if not r.get('name'):
+                    continue
+                r_start = _parse_dt(r.get('shift_start'))
+                r_end = _parse_dt(r.get('shift_end'))
+                VolunteerRole.objects.create(
+                    event=event,
+                    name=r['name'],
+                    description=r.get('description', ''),
+                    required_count=int(r.get('required_count', 1)),
+                    allow_waitlist=bool(r.get('allow_waitlist', True)),
+                    shift_start=(r_start + offset) if r_start else None,
+                    shift_end=(r_end + offset) if r_end else None,
+                )
+            created_events.append(event)
+
+    first_payload = _serialize_event(created_events[0], current_user=user, include_registrations=not is_application)
+    first_payload['created_count'] = len(created_events)
+    first_payload['created_ids'] = [ev.id for ev in created_events]
+    return first_payload
+
+
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def event_list_create_api(request):
@@ -260,54 +371,9 @@ def event_list_create_api(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': '無效的 JSON 格式。'}, status=400)
 
-    start_time = _parse_dt(data.get('start_time'))
-    end_time = _parse_dt(data.get('end_time'))
-    if not start_time or not end_time:
-        return JsonResponse({'error': '請提供有效的活動開始與結束時間。'}, status=400)
-
-    is_external = bool(data.get('is_external', False))
-    venue_ids = data.get('venue_ids') or []
-    roles_payload = data.get('volunteer_roles') or []
-
     try:
-        with transaction.atomic():
-            event = CommunityEvent.objects.create(
-                title=data.get('title', ''),
-                category=data.get('category', CommunityEvent.Category.COMMUNITY),
-                description=data.get('description', ''),
-                start_time=start_time,
-                end_time=end_time,
-                is_external=is_external,
-                custom_location=data.get('custom_location', ''),
-                organizer=user,
-                status=data.get('status', CommunityEvent.Status.PUBLISHED),
-                is_public=bool(data.get('is_public', True)),
-            )
-
-            if not is_external and venue_ids:
-                venues = list(Venue.objects.filter(id__in=venue_ids))
-                if len(venues) != len(set(venue_ids)):
-                    raise ValidationError("部分指定的場地不存在。")
-                if any(v.name in ("社區公園", "其他場地") for v in venues) and not (event.custom_location or "").strip():
-                    raise ValidationError("選擇「社區公園」或「其他場地」時，請於備註註明活動的地方。")
-                event.venues.set(venues)
-
-            event.sync_venue_reservations(acting_user=user)
-
-            for r in roles_payload:
-                if not r.get('name'):
-                    continue
-                VolunteerRole.objects.create(
-                    event=event,
-                    name=r['name'],
-                    description=r.get('description', ''),
-                    required_count=int(r.get('required_count', 1)),
-                    allow_waitlist=bool(r.get('allow_waitlist', True)),
-                    shift_start=_parse_dt(r.get('shift_start')),
-                    shift_end=_parse_dt(r.get('shift_end')),
-                )
-
-        return JsonResponse(_serialize_event(event, current_user=user, include_registrations=True), status=201)
+        payload = _create_events_from_payload(data, user, is_application=False)
+        return JsonResponse(payload, status=201)
     except ValidationError as e:
         return JsonResponse({'error': _format_validation_error(e)}, status=400)
     except Exception as e:
@@ -327,52 +393,9 @@ def event_apply_api(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': '無效的 JSON 格式。'}, status=400)
 
-    start_time = _parse_dt(data.get('start_time'))
-    end_time = _parse_dt(data.get('end_time'))
-    if not start_time or not end_time:
-        return JsonResponse({'error': '請提供有效的活動開始與結束時間。'}, status=400)
-
-    is_external = bool(data.get('is_external', False))
-    venue_ids = data.get('venue_ids') or []
-    roles_payload = data.get('volunteer_roles') or []
-
     try:
-        with transaction.atomic():
-            event = CommunityEvent.objects.create(
-                title=data.get('title', ''),
-                category=data.get('category', CommunityEvent.Category.COMMUNITY),
-                description=data.get('description', ''),
-                start_time=start_time,
-                end_time=end_time,
-                is_external=is_external,
-                custom_location=data.get('custom_location', ''),
-                organizer=user,
-                status=CommunityEvent.Status.PENDING,
-                is_public=False,
-            )
-
-            if not is_external and venue_ids:
-                venues = list(Venue.objects.filter(id__in=venue_ids))
-                if len(venues) != len(set(venue_ids)):
-                    raise ValidationError("部分指定的場地不存在。")
-                if any(v.name in ("社區公園", "其他場地") for v in venues) and not (event.custom_location or "").strip():
-                    raise ValidationError("選擇「社區公園」或「其他場地」時，請於備註註明活動的地方。")
-                event.venues.set(venues)
-
-            for r in roles_payload:
-                if not r.get('name'):
-                    continue
-                VolunteerRole.objects.create(
-                    event=event,
-                    name=r['name'],
-                    description=r.get('description', ''),
-                    required_count=int(r.get('required_count', 1)),
-                    allow_waitlist=bool(r.get('allow_waitlist', True)),
-                    shift_start=_parse_dt(r.get('shift_start')),
-                    shift_end=_parse_dt(r.get('shift_end')),
-                )
-
-        return JsonResponse(_serialize_event(event, current_user=user, include_registrations=False), status=201)
+        payload = _create_events_from_payload(data, user, is_application=True)
+        return JsonResponse(payload, status=201)
     except ValidationError as e:
         return JsonResponse({'error': _format_validation_error(e)}, status=400)
     except Exception as e:
