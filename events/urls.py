@@ -5,6 +5,7 @@ urlpatterns = [
     path('api/events/', views.event_list_create_api, name='api_events'),
     path('api/events/apply/', views.event_apply_api, name='api_event_apply'),
     path('api/events/export-ics/', views.event_export_ics_api, name='api_event_export_ics'),
+    path('api/events/calendar.ics', views.event_export_ics_api, name='api_event_calendar_ics'),
     path('api/events/<int:pk>/', views.event_detail_api, name='api_event_detail'),
     path('api/events/<int:event_id>/register/', views.event_register_api, name='api_event_register'),
     path('api/events/<int:event_id>/roles/', views.event_role_create_api, name='api_event_roles'),

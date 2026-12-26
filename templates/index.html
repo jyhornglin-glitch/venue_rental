@@ -4059,25 +4059,50 @@
       if (monthGroup) monthGroup.style.display = scope === 'year' ? 'none' : 'block';
     }
 
-    function downloadCalendarIcs() {
+    async function downloadCalendarIcs() {
       const scope = document.getElementById('icsScopeSelect').value;
       const year = document.getElementById('icsYearInput').value || calYear;
       const month = document.getElementById('icsMonthInput').value || calMonth;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const params = new URLSearchParams({ scope, year });
       if (scope === 'month') params.set('month', month);
-      if (!isIOS) params.set('download', '1');
       if (document.getElementById('icsUseCategoryFilter')?.checked) {
         const cat = document.getElementById('calCategoryFilter')?.value;
         if (cat) params.set('category', cat);
       }
-      const url = `/api/events/export-ics/?${params.toString()}`;
-      if (isIOS) {
-        window.open(url, '_blank');
-      } else {
-        window.location.href = url;
+      const url = `/api/events/calendar.ics?${params.toString()}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          alert('❌ 無法產生日曆檔，請稍後再試');
+          return;
+        }
+        const icsText = await res.text();
+        if (!icsText.includes('BEGIN:VEVENT')) {
+          alert('所選期間目前尚無公開活動可匯入（例如本月無活動，請改選「全年行事曆」或有活動的月份）。');
+          return;
+        }
+
+        closeExportIcsModal();
+        if (isIOS) {
+          window.location.href = url;
+        } else {
+          const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = scope === 'year'
+            ? `songshan_calendar_${year}.ics`
+            : `songshan_calendar_${year}_${String(month).padStart(2, '0')}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+        }
+      } catch (err) {
+        alert('網路連線失敗，無法匯出日曆');
       }
-      closeExportIcsModal();
     }
 
     function closeCreateEventModal() {
