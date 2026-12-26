@@ -4086,6 +4086,14 @@
         }
 
         closeExportIcsModal();
+        const isLINE = /Line\//i.test(navigator.userAgent);
+        if (isLINE) {
+          showAlert('LINE 內建瀏覽器不支援下載檔案，請點右下角「⋮」→「以其他瀏覽器開啟」後再下載。', 'error');
+          if (confirm('LINE 內建瀏覽器不支援檔案下載。\n\n點擊「確定」嘗試用手機預設瀏覽器（Chrome/Safari）開啟下載，或請手動點右下角「⋮」→「以其他瀏覽器開啟」。')) {
+            window.location.href = `${url}&download=1&openExternalBrowser=1`;
+          }
+          return;
+        }
         if (isIOS) {
           window.location.href = url;
         } else {
