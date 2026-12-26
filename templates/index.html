@@ -4080,7 +4080,8 @@
         }
         const icsText = await res.text();
         if (!icsText.includes('BEGIN:VEVENT')) {
-          alert('所選期間目前尚無公開活動可匯入（例如本月無活動，請改選「全年行事曆」或有活動的月份）。');
+          showAlert('無資料可下載（所選期間尚無公開活動）', 'error');
+          alert('無資料可下載！\n所選期間目前尚無公開活動，請改選「全年行事曆」或其他月份。');
           return;
         }
 
