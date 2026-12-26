@@ -1640,7 +1640,8 @@
             🙋 只顯示尚缺志工
           </label>
 
-          <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+          <div style="margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.84rem;" onclick="openExportIcsModal()">📅 匯出 Google 日曆</button>
             <button type="button" id="calViewGridBtn" class="scope-pill-btn active" onclick="setCalendarViewMode('grid')">📆 月曆</button>
             <button type="button" id="calViewListBtn" class="scope-pill-btn" onclick="setCalendarViewMode('list')">📋 清單</button>
           </div>
@@ -1701,7 +1702,8 @@
         </div>
         <button type="button" class="btn-secondary" style="padding:5px 12px;" onclick="closeEventDetailModal()">✕ 關閉</button>
       </div>
-      <div id="evDetailMeta" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px; line-height:1.7;"></div>
+      <div id="evDetailMeta" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px; line-height:1.7;"></div>
+      <div id="evGoogleCalBox" style="margin-bottom:12px;"></div>
       <div id="evDetailDesc" style="font-size:0.92rem; background:#f8fafc; padding:10px 12px; border-radius:8px; margin-bottom:14px; white-space:pre-wrap;"></div>
 
       <div id="evAdminToolbar" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
@@ -1807,6 +1809,56 @@
         <button type="submit" id="createEventSubmitBtn" class="btn-submit" style="margin-top:14px;">建立活動並發佈</button>
         <button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeCreateEventModal()">取消</button>
       </form>
+    </div>
+  </div>
+
+  <!-- 匯出 Google 日曆 (.ics) Modal -->
+  <div id="exportIcsModal" class="modal-overlay" onclick="if(event.target === this) closeExportIcsModal()">
+    <div class="modal-card" style="max-width: 460px;">
+      <h3 style="margin-bottom:12px; color:var(--tzuchi-blue-dark);">📅 匯出 Google 日曆 (.ics)</h3>
+      <div class="form-group">
+        <label>匯出範圍</label>
+        <select id="icsScopeSelect" class="form-control" onchange="toggleIcsScope()">
+          <option value="month">指定月份行事曆</option>
+          <option value="year">全年行事曆（整年所有公開活動）</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>年份</label>
+          <input type="number" id="icsYearInput" class="form-control" min="2020" max="2099">
+        </div>
+        <div id="icsMonthGroup" class="form-group">
+          <label>月份</label>
+          <select id="icsMonthInput" class="form-control">
+            <option value="1">1 月</option>
+            <option value="2">2 月</option>
+            <option value="3">3 月</option>
+            <option value="4">4 月</option>
+            <option value="5">5 月</option>
+            <option value="6">6 月</option>
+            <option value="7">7 月</option>
+            <option value="8">8 月</option>
+            <option value="9">9 月</option>
+            <option value="10">10 月</option>
+            <option value="11">11 月</option>
+            <option value="12">12 月</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+          <input type="checkbox" id="icsUseCategoryFilter">
+          只匯出目前篩選的活動類別
+        </label>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:0.82rem; color:#475569; line-height:1.6; margin-bottom:14px;">
+        💡 <strong>匯入方式：</strong><br>
+        • <strong>手機裝置</strong>：下載 <code>.ics</code> 檔後直接點擊開啟，選擇「Google 日曆」即可一鍵匯入。<br>
+        • <strong>電腦網頁</strong>：開啟 Google 日曆 → 右上角齒輪「設定」→「匯入及匯出」→ 選擇下載的 <code>.ics</code> 檔。
+      </div>
+      <button type="button" class="btn-submit" onclick="downloadCalendarIcs()">⬇️ 下載 .ics 日曆檔</button>
+      <button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeExportIcsModal()">關閉</button>
     </div>
   </div>
 
@@ -3561,6 +3613,22 @@
           <div>📍 地點：${escapeHtml(ev.location_display)} ${ev.is_external ? '(道場外地點)' : '(已與道場場地預約連動)'}</div>
           <div>👤 承辦人：${escapeHtml(ev.organizer_name)}</div>
         `;
+        const gcalBox = document.getElementById('evGoogleCalBox');
+        if (gcalBox) {
+          if (ev.status === 'PUBLISHED') {
+            const toGcalUtc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+            const gcalParams = new URLSearchParams({
+              action: 'TEMPLATE',
+              text: ev.title,
+              dates: `${toGcalUtc(ev.start_time)}/${toGcalUtc(ev.end_time)}`,
+              location: ev.location_display || '',
+              details: `類別：${ev.category_display}\n${ev.description || ''}`.trim()
+            });
+            gcalBox.innerHTML = `<a href="https://calendar.google.com/calendar/render?${gcalParams.toString()}" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; padding:5px 12px; text-decoration:none;">📅 直接加入 Google 日曆</a>`;
+          } else {
+            gcalBox.innerHTML = '';
+          }
+        }
         const descEl = document.getElementById('evDetailDesc');
         descEl.textContent = ev.description || '無額外活動說明。';
 
@@ -3971,6 +4039,38 @@
       const checked = document.getElementById('evRecurringToggle')?.checked;
       const box = document.getElementById('evRecurringBox');
       if (box) box.style.display = checked ? 'grid' : 'none';
+    }
+
+    function openExportIcsModal() {
+      document.getElementById('icsYearInput').value = calYear;
+      document.getElementById('icsMonthInput').value = String(calMonth);
+      document.getElementById('icsScopeSelect').value = 'month';
+      toggleIcsScope();
+      document.getElementById('exportIcsModal').style.display = 'flex';
+    }
+
+    function closeExportIcsModal() {
+      document.getElementById('exportIcsModal').style.display = 'none';
+    }
+
+    function toggleIcsScope() {
+      const scope = document.getElementById('icsScopeSelect').value;
+      const monthGroup = document.getElementById('icsMonthGroup');
+      if (monthGroup) monthGroup.style.display = scope === 'year' ? 'none' : 'block';
+    }
+
+    function downloadCalendarIcs() {
+      const scope = document.getElementById('icsScopeSelect').value;
+      const year = document.getElementById('icsYearInput').value || calYear;
+      const month = document.getElementById('icsMonthInput').value || calMonth;
+      const params = new URLSearchParams({ scope, year });
+      if (scope === 'month') params.set('month', month);
+      if (document.getElementById('icsUseCategoryFilter')?.checked) {
+        const cat = document.getElementById('calCategoryFilter')?.value;
+        if (cat) params.set('category', cat);
+      }
+      window.location.href = `/api/events/export-ics/?${params.toString()}`;
+      closeExportIcsModal();
     }
 
     function closeCreateEventModal() {

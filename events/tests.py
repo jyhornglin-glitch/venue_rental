@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -498,3 +498,44 @@ class EventAndVolunteerAPITests(TestCase):
         self.assertEqual(events[2].start_time - events[0].start_time, timedelta(weeks=2))
         self.assertTrue(all(ev.status == CommunityEvent.Status.PENDING for ev in events))
         self.assertTrue(all(ev.volunteer_roles.count() == 1 for ev in events))
+
+    def test_export_ics_month_and_year(self):
+        tz = timezone.get_current_timezone()
+        ev1 = CommunityEvent.objects.create(
+            title='1月新春祈福',
+            category='PRACTICE',
+            start_time=timezone.make_aware(datetime(2027, 1, 15, 9, 0), tz),
+            end_time=timezone.make_aware(datetime(2027, 1, 15, 11, 0), tz),
+            is_external=True,
+            custom_location='松山聯絡處',
+            organizer=self.admin,
+            status=CommunityEvent.Status.PUBLISHED,
+            is_public=True,
+        )
+        ev2 = CommunityEvent.objects.create(
+            title='6月環保實作',
+            category='ECO',
+            start_time=timezone.make_aware(datetime(2027, 6, 10, 8, 0), tz),
+            end_time=timezone.make_aware(datetime(2027, 6, 10, 12, 0), tz),
+            is_external=True,
+            custom_location='社區環保站',
+            organizer=self.admin,
+            status=CommunityEvent.Status.PUBLISHED,
+            is_public=True,
+        )
+
+        # 指定月份：僅含 1 月活動
+        res_month = self.client.get('/api/events/export-ics/?scope=month&year=2027&month=1')
+        self.assertEqual(res_month.status_code, 200)
+        self.assertIn('text/calendar', res_month['Content-Type'])
+        body_month = res_month.content.decode('utf-8')
+        self.assertIn('BEGIN:VCALENDAR', body_month)
+        self.assertIn(ev1.title, body_month)
+        self.assertNotIn(ev2.title, body_month)
+
+        # 全年：同時包含 1 月與 6 月活動
+        res_year = self.client.get('/api/events/export-ics/?scope=year&year=2027')
+        self.assertEqual(res_year.status_code, 200)
+        body_year = res_year.content.decode('utf-8')
+        self.assertIn(ev1.title, body_year)
+        self.assertIn(ev2.title, body_year)

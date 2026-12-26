@@ -4,7 +4,7 @@ import io
 import json
 import re
 import zipfile
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone as dt_timezone
 from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 from django.http import JsonResponse, HttpResponse
@@ -1069,4 +1069,101 @@ def event_registrations_export_excel(request, event_id):
     response['Content-Disposition'] = (
         f'attachment; filename="event_{event.id}.xlsx"; filename*=UTF-8\'\'{encoded_filename}'
     )
+    return response
+
+
+def _escape_ics_text(val):
+    """依 RFC 5545 跳脫 iCalendar 文字欄位"""
+    text = str(val or '')
+    text = text.replace('\\', '\\\\').replace('\r\n', '\\n').replace('\n', '\\n').replace(';', '\\;').replace(',', '\\,')
+    return text
+
+
+def _format_ics_utc(dt):
+    """將 aware datetime 轉為 UTC iCalendar 格式 (YYYYMMDDTHHMMSSZ)"""
+    if timezone.is_naive(dt):
+        dt = timezone.make_aware(dt, timezone.get_current_timezone())
+    return dt.astimezone(dt_timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+@require_http_methods(["GET"])
+def event_export_ics_api(request):
+    """GET /api/events/export-ics/ 匯出指定月份或全年的公開社區活動為 .ics（支援 Google 日曆匯入）"""
+    scope = request.GET.get('scope', 'month').lower()
+    now_local = timezone.localtime(timezone.now())
+
+    try:
+        year = int(request.GET.get('year') or now_local.year)
+    except (TypeError, ValueError):
+        return JsonResponse({'error': '年份格式無效。'}, status=400)
+
+    if year < 2000 or year > 2100:
+        return JsonResponse({'error': '年份超出有效範圍。'}, status=400)
+
+    tz = timezone.get_current_timezone()
+    if scope == 'year':
+        range_start = timezone.make_aware(datetime(year, 1, 1, 0, 0, 0), tz)
+        range_end = timezone.make_aware(datetime(year + 1, 1, 1, 0, 0, 0), tz)
+        filename = f"songshan_calendar_{year}.ics"
+        cal_name = f"慈濟松山聯絡處 {year}年行事曆"
+    else:
+        try:
+            month = int(request.GET.get('month') or now_local.month)
+        except (TypeError, ValueError):
+            return JsonResponse({'error': '月份格式無效。'}, status=400)
+        if month < 1 or month > 12:
+            return JsonResponse({'error': '月份須介於 1 至 12 之間。'}, status=400)
+
+        last_day = calendar.monthrange(year, month)[1]
+        range_start = timezone.make_aware(datetime(year, month, 1, 0, 0, 0), tz)
+        range_end = timezone.make_aware(datetime(year, month, last_day, 23, 59, 59), tz)
+        filename = f"songshan_calendar_{year}_{month:02d}.ics"
+        cal_name = f"慈濟松山聯絡處 {year}年{month}月行事曆"
+
+    qs = CommunityEvent.objects.filter(
+        status=CommunityEvent.Status.PUBLISHED,
+        is_public=True,
+        end_time__gt=range_start,
+        start_time__lt=range_end,
+    ).prefetch_related('venues').order_by('start_time')
+
+    category = request.GET.get('category')
+    if category:
+        qs = qs.filter(category=category)
+
+    dtstamp = _format_ics_utc(timezone.now())
+    lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//TzuChi Songshan//Venue & Event Calendar//ZH',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        f'X-WR-CALNAME:{_escape_ics_text(cal_name)}',
+        'X-WR-TIMEZONE:Asia/Taipei',
+    ]
+
+    for ev in qs:
+        desc_parts = [f"類別：{ev.get_category_display()}"]
+        if ev.description:
+            desc_parts.append(ev.description.strip())
+        desc_text = '\n'.join(desc_parts)
+
+        lines.extend([
+            'BEGIN:VEVENT',
+            f'UID:songshan-event-{ev.id}@venue.linfrank.synology.me',
+            f'DTSTAMP:{dtstamp}',
+            f'DTSTART:{_format_ics_utc(ev.start_time)}',
+            f'DTEND:{_format_ics_utc(ev.end_time)}',
+            f'SUMMARY:{_escape_ics_text(ev.title)}',
+            f'LOCATION:{_escape_ics_text(ev.location_display)}',
+            f'DESCRIPTION:{_escape_ics_text(desc_text)}',
+            'STATUS:CONFIRMED',
+            'END:VEVENT',
+        ])
+
+    lines.append('END:VCALENDAR')
+    ics_content = '\r\n'.join(lines) + '\r\n'
+
+    response = HttpResponse(ics_content.encode('utf-8'), content_type='text/calendar; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
