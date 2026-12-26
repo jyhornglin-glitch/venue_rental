@@ -1713,7 +1713,7 @@
       <h4 style="margin-bottom:10px; color:var(--tzuchi-blue-dark);">🎟️ 活動自由報名</h4>
       <div id="evDetailOpenRegContainer" style="margin-bottom:16px;"></div>
 
-      <h4 style="margin-bottom:10px; color:var(--tzuchi-blue-dark);">🙋 志工需求崗位與登記</h4>
+      <h4 style="margin-bottom:10px; color:var(--tzuchi-blue-dark);">🙋 志工勤務組別需求與登記</h4>
       <div id="evDetailRolesContainer"></div>
     </div>
   </div>
@@ -1798,8 +1798,8 @@
 
         <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.92rem;">🙋 志工崗位需求設定</strong>
-            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem;" onclick="addEventRoleRow()">+ 新增崗位</button>
+            <strong style="font-size:0.92rem;">🙋 志工勤務組別需求設定</strong>
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.82rem;" onclick="addEventRoleRow()">+ 新增勤務組別</button>
           </div>
           <div id="evRoleRowsContainer"></div>
         </div>
@@ -3723,7 +3723,7 @@
       const container = document.getElementById('evDetailRolesContainer');
       const roles = ev.volunteer_roles || [];
       if (roles.length === 0) {
-        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">此活動目前未設定志工招募崗位。</p>';
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">此活動目前未設定志工勤務組別。</p>';
         return;
       }
 
@@ -3745,7 +3745,7 @@
             </div>
           `;
         } else if (currentUser.is_authenticated) {
-          const btnLabel = isFull ? (role.allow_waitlist ? '加入候補名單' : '已額滿') : '我要登記此崗位';
+          const btnLabel = isFull ? (role.allow_waitlist ? '加入候補名單' : '已額滿') : '我要登記此勤務組別';
           const disabledAttr = (isFull && !role.allow_waitlist) ? 'disabled' : '';
           actionHtml = `
             <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
@@ -4008,7 +4008,7 @@
       row.className = 'ev-role-row';
       row.style.cssText = 'display:grid; grid-template-columns:1fr 85px auto; gap:8px; align-items:center; margin-bottom:8px;';
       row.innerHTML = `
-        <input type="text" class="form-control ev-role-name" placeholder="崗位名稱 (例: 接待組)" style="padding:6px 10px; font-size:0.86rem;">
+        <input type="text" class="form-control ev-role-name" placeholder="勤務組別名稱 (例: 接待組)" style="padding:6px 10px; font-size:0.86rem;">
         <input type="number" class="form-control ev-role-count" min="1" value="2" style="padding:6px 8px; font-size:0.86rem;" title="需求人數">
         <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.8rem; color:#b91c1c;" onclick="this.parentElement.remove()">移除</button>
       `;

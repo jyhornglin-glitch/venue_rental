@@ -536,11 +536,11 @@ def role_detail_api(request, role_id):
     try:
         role = VolunteerRole.objects.get(pk=role_id)
     except VolunteerRole.DoesNotExist:
-        return JsonResponse({'error': '找不到該志工崗位。'}, status=404)
+        return JsonResponse({'error': '找不到該勤務組別。'}, status=404)
 
     if request.method == "DELETE":
         role.delete()
-        return JsonResponse({'message': '志工崗位已刪除。'}, status=200)
+        return JsonResponse({'message': '志工勤務組別已刪除。'}, status=200)
 
     try:
         data = json.loads(request.body or '{}')
@@ -609,7 +609,7 @@ def volunteer_register_api(request, role_id):
             'message': f"已完成登記（{reg.get_status_display()}）"
         }, status=201)
     except VolunteerRole.DoesNotExist:
-        return JsonResponse({'error': '找不到該志工崗位。'}, status=404)
+        return JsonResponse({'error': '找不到該勤務組別。'}, status=404)
     except ValidationError as e:
         return JsonResponse({'error': _format_validation_error(e)}, status=400)
 
@@ -850,7 +850,7 @@ def my_schedule_api(request):
 
 def _collect_event_registration_rows(event):
     """彙整活動自由報名與志工崗位報名明細列（不含已取消）"""
-    headers = ['活動名稱', '報名類別/崗位', '姓名', '聯絡電話', '報名狀態', '備註', '登記時間', '報到時間']
+    headers = ['活動名稱', '報名類別/勤務組別', '姓名', '聯絡電話', '報名狀態', '備註', '登記時間', '報到時間']
     rows = []
     tz = timezone.get_current_timezone()
 
