@@ -4063,13 +4063,20 @@
       const scope = document.getElementById('icsScopeSelect').value;
       const year = document.getElementById('icsYearInput').value || calYear;
       const month = document.getElementById('icsMonthInput').value || calMonth;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const params = new URLSearchParams({ scope, year });
       if (scope === 'month') params.set('month', month);
+      if (!isIOS) params.set('download', '1');
       if (document.getElementById('icsUseCategoryFilter')?.checked) {
         const cat = document.getElementById('calCategoryFilter')?.value;
         if (cat) params.set('category', cat);
       }
-      window.location.href = `/api/events/export-ics/?${params.toString()}`;
+      const url = `/api/events/export-ics/?${params.toString()}`;
+      if (isIOS) {
+        window.open(url, '_blank');
+      } else {
+        window.location.href = url;
+      }
       closeExportIcsModal();
     }
 

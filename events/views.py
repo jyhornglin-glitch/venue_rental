@@ -1164,6 +1164,7 @@ def event_export_ics_api(request):
     lines.append('END:VCALENDAR')
     ics_content = '\r\n'.join(lines) + '\r\n'
 
+    disposition = 'attachment' if request.GET.get('download') == '1' else 'inline'
     response = HttpResponse(ics_content.encode('utf-8'), content_type='text/calendar; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    response['Content-Disposition'] = f'{disposition}; filename="{filename}"'
     return response
