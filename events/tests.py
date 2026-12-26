@@ -421,3 +421,50 @@ class EventAndVolunteerAPITests(TestCase):
         # 管理者 -> 200
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_event_application_requires_login_and_admin_approval(self):
+        start_dt = timezone.now() + timedelta(days=20)
+        end_dt = start_dt + timedelta(hours=3)
+        payload = {
+            'title': '社區讀書會申請',
+            'category': 'EDUCATION',
+            'start_time': start_dt.isoformat(),
+            'end_time': end_dt.isoformat(),
+            'is_external': False,
+            'venue_ids': [self.venue.id],
+            'description': '需要場地與志工協助',
+            'volunteer_roles': [{'name': '場控志工', 'required_count': 2}],
+        }
+
+        # 未登入不可申請 -> 401
+        self.client.logout()
+        res_unauth = self.client.post('/api/events/apply/', data=json.dumps(payload), content_type='application/json')
+        self.assertEqual(res_unauth.status_code, 401)
+
+        # 已登入一般使用者可申請 -> 201，狀態為 PENDING 且尚未公開
+        self.client.force_login(self.user1)
+        res_apply = self.client.post('/api/events/apply/', data=json.dumps(payload), content_type='application/json')
+        self.assertEqual(res_apply.status_code, 201)
+        app_data = res_apply.json()
+        self.assertEqual(app_data['status'], CommunityEvent.Status.PENDING)
+        self.assertFalse(app_data['is_public'])
+        event_id = app_data['id']
+
+        # 申請人可在我的行程看見此申請
+        res_sched = self.client.get('/api/my-schedule/')
+        self.assertEqual(res_sched.status_code, 200)
+        apps = res_sched.json()['my_applications']
+        self.assertTrue(any(a['id'] == event_id and a['status'] == 'PENDING' for a in apps))
+
+        # 管理者核准發佈後，狀態變為 PUBLISHED 並鎖定場地預約
+        self.client.force_login(self.admin)
+        res_approve = self.client.patch(
+            f'/api/events/{event_id}/',
+            data=json.dumps({'status': 'PUBLISHED', 'is_public': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(res_approve.status_code, 200)
+        self.assertEqual(res_approve.json()['status'], CommunityEvent.Status.PUBLISHED)
+        self.assertTrue(
+            Reservation.objects.filter(venue=self.venue, start_time=start_dt, status=Reservation.Status.APPROVED).exists()
+        )

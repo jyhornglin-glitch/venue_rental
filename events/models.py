@@ -20,6 +20,7 @@ class CommunityEvent(models.Model):
 
     class Status(models.TextChoices):
         DRAFT = 'DRAFT', '草稿'
+        PENDING = 'PENDING', '待審核申請'
         PUBLISHED = 'PUBLISHED', '已發佈'
         CANCELLED = 'CANCELLED', '已取消'
 

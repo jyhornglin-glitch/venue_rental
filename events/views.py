@@ -315,6 +315,71 @@ def event_list_create_api(request):
 
 
 @csrf_exempt
+@require_http_methods(["POST"])
+def event_apply_api(request):
+    """POST /api/events/apply/ 已登入使用者送出活動申請（狀態為待審核，須管理者核准發佈）"""
+    user = get_authenticated_user(request)
+    if not user:
+        return JsonResponse({'error': '請先登入系統後再申請舉辦活動。'}, status=401)
+
+    try:
+        data = json.loads(request.body or '{}')
+    except json.JSONDecodeError:
+        return JsonResponse({'error': '無效的 JSON 格式。'}, status=400)
+
+    start_time = _parse_dt(data.get('start_time'))
+    end_time = _parse_dt(data.get('end_time'))
+    if not start_time or not end_time:
+        return JsonResponse({'error': '請提供有效的活動開始與結束時間。'}, status=400)
+
+    is_external = bool(data.get('is_external', False))
+    venue_ids = data.get('venue_ids') or []
+    roles_payload = data.get('volunteer_roles') or []
+
+    try:
+        with transaction.atomic():
+            event = CommunityEvent.objects.create(
+                title=data.get('title', ''),
+                category=data.get('category', CommunityEvent.Category.COMMUNITY),
+                description=data.get('description', ''),
+                start_time=start_time,
+                end_time=end_time,
+                is_external=is_external,
+                custom_location=data.get('custom_location', ''),
+                organizer=user,
+                status=CommunityEvent.Status.PENDING,
+                is_public=False,
+            )
+
+            if not is_external and venue_ids:
+                venues = list(Venue.objects.filter(id__in=venue_ids))
+                if len(venues) != len(set(venue_ids)):
+                    raise ValidationError("部分指定的場地不存在。")
+                if any(v.name in ("社區公園", "其他場地") for v in venues) and not (event.custom_location or "").strip():
+                    raise ValidationError("選擇「社區公園」或「其他場地」時，請於備註註明活動的地方。")
+                event.venues.set(venues)
+
+            for r in roles_payload:
+                if not r.get('name'):
+                    continue
+                VolunteerRole.objects.create(
+                    event=event,
+                    name=r['name'],
+                    description=r.get('description', ''),
+                    required_count=int(r.get('required_count', 1)),
+                    allow_waitlist=bool(r.get('allow_waitlist', True)),
+                    shift_start=_parse_dt(r.get('shift_start')),
+                    shift_end=_parse_dt(r.get('shift_end')),
+                )
+
+        return JsonResponse(_serialize_event(event, current_user=user, include_registrations=False), status=201)
+    except ValidationError as e:
+        return JsonResponse({'error': _format_validation_error(e)}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': f'送出活動申請失敗：{str(e)}'}, status=400)
+
+
+@csrf_exempt
 @require_http_methods(["GET", "PATCH", "DELETE"])
 def event_detail_api(request, pk):
     """GET / PATCH / DELETE /api/events/<pk>/"""
@@ -331,7 +396,8 @@ def event_detail_api(request, pk):
         return JsonResponse({'error': '找不到該社區活動。'}, status=404)
 
     if request.method == "GET":
-        if (event.status != CommunityEvent.Status.PUBLISHED or not event.is_public) and not role_info['is_admin_or_superadmin']:
+        is_owner = bool(user and event.organizer_id == user.id)
+        if (event.status != CommunityEvent.Status.PUBLISHED or not event.is_public) and not (role_info['is_admin_or_superadmin'] or is_owner):
             return JsonResponse({'error': '找不到該社區活動或無權限檢視。'}, status=404)
         return JsonResponse(
             _serialize_event(event, current_user=user, include_registrations=role_info['is_admin_or_superadmin']),
@@ -695,8 +761,22 @@ def my_schedule_api(request):
     vol_regs = VolunteerRegistration.objects.filter(user=user).select_related(
         'role', 'role__event'
     ).prefetch_related('role__event__venues').order_by('-role__event__start_time')[:50]
+    my_apps = CommunityEvent.objects.filter(organizer=user).prefetch_related('venues').order_by('-created_at')[:50]
 
     return JsonResponse({
+        'my_applications': [
+            {
+                'id': ev.id,
+                'title': ev.title,
+                'category_display': ev.get_category_display(),
+                'location_display': ev.location_display,
+                'start_time': ev.start_time.isoformat(),
+                'end_time': ev.end_time.isoformat(),
+                'status': ev.status,
+                'status_display': ev.get_status_display(),
+            }
+            for ev in my_apps
+        ],
         'reservations': [
             {
                 'id': r.id,

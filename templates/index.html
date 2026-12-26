@@ -1221,7 +1221,7 @@
 
     <!-- 導航分頁 -->
     <nav class="tab-nav">
-      <button id="calendarTabBtn" class="tab-btn active" onclick="switchTab('calendarTab', this)">🗓️ 社區行事曆與志工</button>
+      <button id="calendarTabBtn" class="tab-btn active" onclick="switchTab('calendarTab', this)">🗓️ 社區行事曆與志工活動</button>
       <button id="bookingTabBtn" class="tab-btn" onclick="switchTab('bookingTab', this)">📅 場地借用查詢與現況</button>
       <button id="myScheduleTabBtn" class="tab-btn" style="display:none;" onclick="switchTab('myScheduleTab', this)">🙋 我的行程與班表</button>
       <button id="venueShowcaseTabBtn" class="tab-btn" onclick="switchTab('venueShowcaseTab', this)">🏛️ 空間簡介與設施</button>
@@ -1609,10 +1609,10 @@
       <section class="card">
         <div class="card-title" style="flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:1.15rem; font-weight:700;">🗓️ 社區行事曆與志工招募</span>
+            <span style="font-size:1.15rem; font-weight:700;">🗓️ 社區行事曆與志工活動</span>
           </div>
-          <button id="openCreateEventBtn" class="btn-submit" style="display:none; width:auto; padding:8px 18px; font-size:0.92rem; margin:0;" onclick="openCreateEventModal()">
-            ➕ 新增社區活動
+          <button id="openCreateEventBtn" class="btn-submit" style="display:inline-flex; width:auto; padding:8px 18px; font-size:0.92rem; margin:0;" onclick="openCreateEventModal()">
+            📝 申請活動 (請先登入)
           </button>
         </div>
 
@@ -1655,8 +1655,14 @@
     <div id="myScheduleTab" class="tab-content">
       <section class="card" style="margin-bottom:18px;">
         <div class="card-title" style="justify-content:space-between;">
-          <span style="font-size:1.15rem; font-weight:700;">🎟️ 我報名的活動</span>
+          <span style="font-size:1.15rem; font-weight:700;">📝 我申請舉辦的活動</span>
           <button class="btn-secondary" style="padding:6px 12px; font-size:0.85rem;" onclick="loadMySchedule()">🔄 重新整理</button>
+        </div>
+        <div id="myEventAppList"></div>
+      </section>
+      <section class="card" style="margin-bottom:18px;">
+        <div class="card-title" style="justify-content:space-between;">
+          <span style="font-size:1.15rem; font-weight:700;">🎟️ 我報名的活動</span>
         </div>
         <div id="myEventRegList"></div>
       </section>
@@ -1699,6 +1705,7 @@
       <div id="evDetailDesc" style="font-size:0.92rem; background:#f8fafc; padding:10px 12px; border-radius:8px; margin-bottom:14px; white-space:pre-wrap;"></div>
 
       <div id="evAdminToolbar" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <button type="button" id="evApproveEventBtn" class="btn-submit" style="display:none; width:auto; font-size:0.84rem; padding:6px 12px; margin:0;" onclick="approveCurrentEvent()">✅ 核准並發佈活動</button>
         <button type="button" id="evExportExcelBtn" class="btn-secondary" style="font-size:0.84rem; padding:6px 12px;" onclick="exportEventRegistrationsExcel()">📥 下載報名資料 (Excel)</button>
         <button type="button" id="evCancelEventBtn" class="btn-secondary" style="font-size:0.84rem; padding:6px 12px; color:#b91c1c; border-color:#fecaca;" onclick="cancelCurrentEvent()">🗑️ 取消活動並釋放場地</button>
       </div>
@@ -1711,10 +1718,10 @@
     </div>
   </div>
 
-  <!-- 新增社區活動 Modal (管理者) -->
+  <!-- 新增 / 申請活動 Modal -->
   <div id="createEventModal" class="modal-overlay">
     <div class="modal-card" style="max-width: 660px; max-height: 90vh; overflow-y: auto;">
-      <h3 style="margin-bottom:14px; color:var(--tzuchi-blue-dark);">➕ 新增社區活動（連動場地與志工）</h3>
+      <h3 id="createEventModalTitle" style="margin-bottom:14px; color:var(--tzuchi-blue-dark);">➕ 新增社區活動（連動場地與志工）</h3>
       <form id="createEventForm" onsubmit="handleCreateEventSubmit(event)">
         <div class="form-group">
           <label>活動名稱 *</label>
@@ -1936,7 +1943,10 @@
         const mySchedBtn = document.getElementById('myScheduleTabBtn');
         const openCreateEvBtn = document.getElementById('openCreateEventBtn');
         if (mySchedBtn) mySchedBtn.style.display = 'block';
-        if (openCreateEvBtn) openCreateEvBtn.style.display = currentUser.is_admin_or_superadmin ? 'inline-flex' : 'none';
+        if (openCreateEvBtn) {
+          openCreateEvBtn.style.display = 'inline-flex';
+          openCreateEvBtn.textContent = currentUser.is_admin_or_superadmin ? '➕ 新增社區活動' : '📝 申請舉辦活動';
+        }
         venueManageBtn.style.display = currentUser.is_admin_or_superadmin ? 'block' : 'none';
         userManageBtn.style.display = currentUser.is_superadmin ? 'block' : 'none';
 
@@ -1955,7 +1965,10 @@
         const mySchedBtn = document.getElementById('myScheduleTabBtn');
         const openCreateEvBtn = document.getElementById('openCreateEventBtn');
         if (mySchedBtn) mySchedBtn.style.display = 'none';
-        if (openCreateEvBtn) openCreateEvBtn.style.display = 'none';
+        if (openCreateEvBtn) {
+          openCreateEvBtn.style.display = 'inline-flex';
+          openCreateEvBtn.textContent = '📝 申請活動 (請先登入)';
+        }
         venueManageBtn.style.display = 'none';
         userManageBtn.style.display = 'none';
 
@@ -3452,7 +3465,8 @@
         dayEvents.forEach(ev => {
           const rem = ev.volunteer_summary?.total_remaining || 0;
           const volTag = rem > 0 ? ` (缺${rem})` : '';
-          html += `<div class="cal-event-pill cat-${escapeHtml(ev.category)}" onclick="openEventDetailModal(${ev.id})" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}${volTag}</div>`;
+          const statusPrefix = ev.status === 'PENDING' ? '[待審] ' : '';
+          html += `<div class="cal-event-pill cat-${escapeHtml(ev.category)}" onclick="openEventDetailModal(${ev.id})" title="${escapeHtml(ev.title)}">${statusPrefix}${escapeHtml(ev.title)}${volTag}</div>`;
         });
         html += '</div>';
       }
@@ -3489,11 +3503,14 @@
             ? `<span class="vol-badge-need">🙋 招募志工：尚缺 ${vs.total_remaining} 名</span>`
             : `<span class="vol-badge-full">✅ 志工已額滿（共 ${vs.total_confirmed} 名）</span>`)
           : '';
+        const statusBadge = ev.status === 'PENDING'
+          ? `<span class="badge" style="background:#fef3c7; color:#92400e;">⏳ 待審核申請</span>`
+          : '';
         return `
           <div class="event-list-card" onclick="openEventDetailModal(${ev.id})">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <span class="badge cat-${escapeHtml(ev.category)}">${escapeHtml(ev.category_display)}</span>
-              <span style="display:flex; gap:6px; flex-wrap:wrap;">${regBadge}${volBadge}</span>
+              <span style="display:flex; gap:6px; flex-wrap:wrap;">${statusBadge}${regBadge}${volBadge}</span>
             </div>
             <strong style="font-size:1.05rem; color:var(--tzuchi-blue-dark);">${escapeHtml(ev.title)}</strong>
             <div style="font-size:0.86rem; color:var(--text-muted);">
@@ -3516,7 +3533,8 @@
         const ev = await res.json();
         document.getElementById('evDetailCategory').className = `badge cat-${escapeHtml(ev.category)}`;
         document.getElementById('evDetailCategory').textContent = ev.category_display;
-        document.getElementById('evDetailTitle').textContent = ev.title + (ev.status === 'CANCELLED' ? ' [已取消]' : '');
+        const statusTag = ev.status === 'CANCELLED' ? ' [已取消]' : (ev.status === 'PENDING' ? ' [待審核申請]' : '');
+        document.getElementById('evDetailTitle').textContent = ev.title + statusTag;
         document.getElementById('evDetailMeta').innerHTML = `
           <div>🕒 時間：${formatDateTime(ev.start_time)} ～ ${formatDateTime(ev.end_time)}</div>
           <div>📍 地點：${escapeHtml(ev.location_display)} ${ev.is_external ? '(道場外地點)' : '(已與道場場地預約連動)'}</div>
@@ -3526,10 +3544,12 @@
         descEl.textContent = ev.description || '無額外活動說明。';
 
         const adminBar = document.getElementById('evAdminToolbar');
+        const approveBtn = document.getElementById('evApproveEventBtn');
         const exportBtn = document.getElementById('evExportExcelBtn');
         const cancelBtn = document.getElementById('evCancelEventBtn');
         const isAdmin = Boolean(currentUser.is_admin_or_superadmin);
         const isOrganizer = Boolean(currentUser.is_authenticated && ev.organizer_id === currentUser.id);
+        if (approveBtn) approveBtn.style.display = (isAdmin && (ev.status === 'PENDING' || ev.status === 'DRAFT')) ? 'inline-flex' : 'none';
         if (exportBtn) exportBtn.style.display = (isAdmin || isOrganizer) ? 'inline-flex' : 'none';
         if (cancelBtn) cancelBtn.style.display = isAdmin ? 'inline-flex' : 'none';
         adminBar.style.display = (isAdmin || isOrganizer) ? 'flex' : 'none';
@@ -3855,7 +3875,46 @@
       }
     }
 
+    async function approveCurrentEvent() {
+      if (!currentDetailEventId) return;
+      if (!confirm('確定要核准並發佈此活動嗎？若選用道場場地，將自動檢核並鎖定該場地時段。')) return;
+      try {
+        const res = await fetch(`/api/events/${currentDetailEventId}/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'PUBLISHED', is_public: true })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('活動已核准並發佈！連動的場地時段已同步鎖定。');
+          openEventDetailModal(currentDetailEventId);
+          loadCommunityEvents();
+          loadReservations();
+        } else {
+          alert(`❌ ${data.error || '核准失敗'}`);
+        }
+      } catch (err) {
+        alert('網路連線失敗');
+      }
+    }
+
     async function openCreateEventModal() {
+      if (!currentUser.is_authenticated) {
+        showAlert('請先登入系統後再申請舉辦活動', 'error');
+        toggleAuthModal(true);
+        return;
+      }
+      const isAdmin = Boolean(currentUser.is_admin_or_superadmin);
+      const modalTitle = document.getElementById('createEventModalTitle');
+      const submitBtn = document.getElementById('createEventSubmitBtn');
+      if (modalTitle) {
+        modalTitle.textContent = isAdmin
+          ? '➕ 新增社區活動（連動場地與志工）'
+          : '📝 申請舉辦活動（送出後由管理者審核）';
+      }
+      if (submitBtn) {
+        submitBtn.textContent = isAdmin ? '建立活動並發佈' : '送出活動申請';
+      }
       const container = document.getElementById('evVenueCheckboxes');
       container.innerHTML = '<span style="font-size:0.84rem; color:var(--text-muted);">載入場地中...</span>';
       try {
@@ -3950,31 +4009,40 @@
         volunteer_roles: roles
       };
 
+      const isAdmin = Boolean(currentUser.is_admin_or_superadmin);
+      const endpoint = isAdmin ? '/api/events/' : '/api/events/apply/';
       const btn = document.getElementById('createEventSubmitBtn');
       btn.disabled = true;
-      btn.textContent = '建立與場地檢核中...';
+      btn.textContent = isAdmin ? '建立與場地檢核中...' : '送出申請中...';
 
       try {
-        const res = await fetch('/api/events/', {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (res.ok) {
-          showAlert('社區活動已建立並發佈！連動的場地時段已同步鎖定。');
+          showAlert(
+            isAdmin
+              ? '社區活動已建立並發佈！連動的場地時段已同步鎖定。'
+              : '活動申請已送出！待管理者審核核准後將公開於行事曆。'
+          );
           closeCreateEventModal();
           document.getElementById('createEventForm').reset();
           loadCommunityEvents();
           loadReservations();
+          if (document.getElementById('myScheduleTab')?.classList.contains('active')) {
+            loadMySchedule();
+          }
         } else {
-          alert(`❌ ${data.error || '建立活動失敗'}`);
+          alert(`❌ ${data.error || (isAdmin ? '建立活動失敗' : '送出活動申請失敗')}`);
         }
       } catch (err) {
         alert('網路連線失敗');
       } finally {
         btn.disabled = false;
-        btn.textContent = '建立活動並發佈';
+        btn.textContent = isAdmin ? '建立活動並發佈' : '送出活動申請';
       }
     }
 
@@ -3984,6 +4052,24 @@
         const res = await fetch('/api/my-schedule/');
         if (!res.ok) return;
         const data = await res.json();
+
+        const appContainer = document.getElementById('myEventAppList');
+        if (appContainer) {
+          const apps = data.my_applications || [];
+          appContainer.innerHTML = apps.length
+            ? apps.map(a => `
+                <div class="role-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <strong>${escapeHtml(a.title)}</strong> · <span class="badge" style="font-size:0.78rem;">${escapeHtml(a.category_display)}</span>
+                    <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+                      🕒 ${formatDateTime(a.start_time)} ～ ${formatDateTime(a.end_time)} | 📍 ${escapeHtml(a.location_display)}
+                    </div>
+                  </div>
+                  <span class="badge" style="${a.status === 'PENDING' ? 'background:#fef3c7; color:#92400e;' : ''}">${escapeHtml(a.status_display)}</span>
+                </div>
+              `).join('')
+            : '<p style="color:var(--text-muted); font-size:0.9rem;">目前尚無個人活動申請紀錄。</p>';
+        }
 
         const eventRegContainer = document.getElementById('myEventRegList');
         if (eventRegContainer) {
