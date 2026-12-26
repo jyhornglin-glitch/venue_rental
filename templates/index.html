@@ -4088,17 +4088,7 @@
         if (isIOS) {
           window.location.href = url;
         } else {
-          const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
-          const blobUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = scope === 'year'
-            ? `songshan_calendar_${year}.ics`
-            : `songshan_calendar_${year}_${String(month).padStart(2, '0')}.ics`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+          window.location.href = `${url}&download=1`;
         }
       } catch (err) {
         alert('網路連線失敗，無法匯出日曆');
